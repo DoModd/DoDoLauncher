@@ -1,82 +1,163 @@
-# DoDo Launcher
+<div align="center">
 
-Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Việt hóa, đồ họa và addon trong một cửa sổ. Giao diện tiếng Việt.
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img alt="DoDo Launcher" src="assets/logo-light.svg" width="96" height="96"></picture>
+
+# **DoDo** `launcher`
+
+Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Việt hóa, đồ họa và addon trong một cửa sổ.
+
+<a href="https://github.com/DoModd/DoDoLauncher/releases/latest"><img alt="Bản mới nhất" src="https://img.shields.io/github/v/release/DoModd/DoDoLauncher?style=flat-square&label=release&labelColor=0f0f0f&color=18181b"></a>
+<img alt="Windows 10/11 x64" src="https://img.shields.io/badge/platform-Windows_10%2F11_x64-18181b?style=flat-square&labelColor=0f0f0f">
+<img alt="Ngôn ngữ: Tiếng Việt" src="https://img.shields.io/badge/language-Ti%E1%BA%BFng_Vi%E1%BB%87t-18181b?style=flat-square&labelColor=0f0f0f">
+<img alt=".NET Self-Contained" src="https://img.shields.io/badge/.NET-Self--Contained-18181b?style=flat-square&labelColor=0f0f0f">
+
+<br>
+
+<a href="https://github.com/DoModd/DoDoLauncher/releases/latest/download/DoDoLauncher-Setup-x64.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/T%E1%BA%A3i_B%E1%BB%99_C%C3%A0i-Setup_x64-ffffff?style=for-the-badge&labelColor=ffffff"><img alt="Tải Bộ Cài (Setup x64)" src="https://img.shields.io/badge/T%E1%BA%A3i_B%E1%BB%99_C%C3%A0i-Setup_x64-09090b?style=for-the-badge&labelColor=09090b"></picture></a>
+&nbsp;
+<a href="https://github.com/DoModd/DoDoLauncher/releases/latest/download/DoDoLauncher-Portable-x64.zip"><img alt="Tải Portable (.zip)" src="https://img.shields.io/badge/T%E1%BA%A3i_Portable-.zip-3f3f46?style=for-the-badge&labelColor=27272a"></a>
+
+<sub><a href="https://github.com/DoModd/DoDoLauncher/releases">Xem tất cả bản phát hành</a></sub>
+
+<br><br>
+
+<img alt="Thư viện mod trong DoDo Launcher" src="assets/preview.png" width="100%">
+
+</div>
+
+## Điểm nổi bật
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>Quản lý Mod</h3>
+<ul>
+<li>Nhập, bật/tắt, đổi tên, chia nhóm, gán nhân vật, ghi chú</li>
+<li>Chọn nhiều mod cùng lúc, lưu preset</li>
+<li>Chế độ một mod cho mỗi nhân vật</li>
+<li>Cảnh báo mod trùng, đè nhau hoặc lỗi file</li>
+<li>Bật/tắt khi game đang chạy, rồi bấm phím hot reload của loader</li>
+<li>Sửa phím cho Snow, Camera+, HUD, FreeCam</li>
+</ul>
+</td>
+<td width="50%" valign="top">
+<h3>GameBanana</h3>
+<ul>
+<li>Duyệt, tìm và cài mod ngay trong launcher</li>
+<li>Kiểm tra bản mới của mod đã cài</li>
+<li>Tải file lớn từ nhiều máy chủ</li>
+<li>Kiểm tra MD5</li>
+</ul>
+<h3>Đồ họa</h3>
+<ul>
+<li>DLSS5 (Neural Rendering), Frame Gen và cấu hình sẵn</li>
+<li>Bộ filter ReShade có ảnh xem trước và so sánh</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h3>Việt hóa</h3>
+<ul>
+<li>Chạy nguyên app SilverPalaceTools Việt Hóa bên trong launcher</li>
+<li>Tự cập nhật app và bản dịch</li>
+</ul>
+</td>
+<td width="50%" valign="top">
+<h3>Tiện ích khác</h3>
+<ul>
+<li>Addon Manager, module <code>.asi</code>, mod Lua UE4SS, FreeCam</li>
+<li>Xem ảnh chụp</li>
+<li>Quản lý tải xuống, tạm dừng và tải tiếp</li>
+<li>Tự cập nhật launcher khi có bản mới</li>
+</ul>
+</td>
+</tr>
+</table>
 
 ## Tải về
 
-| Bản | Dành cho | Link |
+| Bản | File | Dành cho |
 |---|---|---|
-| Bộ cài | Đa số người dùng | [DoDoLauncher-Setup-x64.exe](https://github.com/DoModd/DoDoLauncher/releases/latest/download/DoDoLauncher-Setup-x64.exe) |
-| Portable | Giải nén rồi chạy | [DoDoLauncher-Portable-x64.zip](https://github.com/DoModd/DoDoLauncher/releases/latest/download/DoDoLauncher-Portable-x64.zip) |
+| **Bộ cài** (khuyên dùng) | [`DoDoLauncher-Setup-x64.exe`](https://github.com/DoModd/DoDoLauncher/releases/latest/download/DoDoLauncher-Setup-x64.exe) | Đa số người dùng |
+| **Portable** | [`DoDoLauncher-Portable-x64.zip`](https://github.com/DoModd/DoDoLauncher/releases/latest/download/DoDoLauncher-Portable-x64.zip) | Giải nén rồi chạy, **không** chạy trực tiếp trong file zip |
 
-[Xem tất cả bản phát hành](https://github.com/DoModd/DoDoLauncher/releases)
+[Tất cả bản phát hành](https://github.com/DoModd/DoDoLauncher/releases)
 
-**Yêu cầu:** Windows 10 hoặc 11 (64-bit), đã cài Silver Palace bản PC. Không cần cài thêm .NET cho launcher. Launcher chạy với quyền quản trị.
+**Yêu cầu hệ thống**
 
-## Cài đặt
+- Windows 10 hoặc 11 (64-bit)
+- Đã cài Silver Palace bản PC
+- Không cần cài thêm .NET cho launcher
+- Launcher chạy với quyền quản trị
 
-1. Tải bộ cài và chạy. File chưa ký số nên SmartScreen có thể cảnh báo: chọn **More info**, rồi **Run anyway**.
+## Cài đặt nhanh
+
+1. Tải **bộ cài** và chạy.
 2. Mở launcher, vào **Cài đặt** và chọn thư mục game (thư mục chứa `SilverPalaceClient.exe`).
 3. Kéo mod vào hoặc bấm **Import**, bật mod cần dùng, rồi bấm **Chơi**.
 
-Dùng bản portable thì phải **giải nén trước**. Launcher không chạy trực tiếp từ trong file zip.
+> [!NOTE]
+> File chưa ký số nên SmartScreen có thể cảnh báo: chọn **More info**, rồi **Run anyway**.
 
-## Tính năng
+## Dữ liệu của bạn
 
-**Mod**
-- Nhập, bật, tắt, đổi tên, chia nhóm, gán nhân vật, ghi chú, chọn nhiều mod cùng lúc.
-- Preset, chế độ một mod cho mỗi nhân vật, cảnh báo mod trùng, đè nhau hoặc lỗi file.
-- Bật, tắt mod khi game đang chạy, sau đó bấm phím hot reload của loader trong game.
-- Sửa phím cho các bảng trong game có lưu phím ra file (Snow, Camera+, HUD, FreeCam).
+```text
+DoDoLauncher\
+├── DoDoLauncher.exe
+├── Data\              cài đặt, tài nguyên
+└── Mods\              mod của bạn
+```
 
-**GameBanana**
-- Duyệt, tìm và cài mod ngay trong launcher.
-- Kiểm tra bản mới của mod đã cài. Tải lớn chia nhiều máy chủ, có kiểm MD5.
+> [!WARNING]
+> Thư mục mod trong game chỉ là liên kết (symlink) trỏ về `Mods\`. **Không xóa thư mục launcher khi chưa trả mod về** (trong **Cài đặt → Thư mục mod**).
 
-**Đồ họa**
-- DLSS5 (Neural Rendering), Frame Gen và các cấu hình sẵn.
-- Bộ filter ReShade, có ảnh xem trước và so sánh.
-
-**Việt hóa**
-- Chạy nguyên app SilverPalaceTools Việt Hóa bên trong launcher.
-- Tự cập nhật app và bản dịch.
-
-**Khác**
-- Addon Manager, module `.asi`, mod Lua UE4SS, FreeCam.
-- Xem ảnh chụp, trang quản lý tải xuống có tạm dừng và tải tiếp.
-- Launcher tự cập nhật khi có bản mới.
-
-## Dữ liệu nằm ở đâu
-
-`Data\` (cài đặt, tài nguyên) và `Mods\` (mod của bạn) nằm cạnh `DoDoLauncher.exe`. Thư mục mod trong game chỉ là liên kết trỏ về `Mods\`, nên **đừng xóa thư mục launcher** khi chưa trả mod về (**Cài đặt**, mục thư mục mod).
+> [!CAUTION]
+> Dùng mod và công cụ can thiệp vào game có thể khiến tài khoản bị khóa. Bạn tự chịu trách nhiệm khi dùng.
 
 ## Xử lý sự cố
 
+<details>
+<summary><b>Xử lý sự cố thường gặp</b></summary>
+
+<br>
+
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Lỗi `The specified data could not be decrypted` khi tải | Dữ liệu bị hỏng trên đường truyền. Thử bật [Cloudflare WARP](https://one.one.one.one/), đổi mạng, cắm dây, hoặc cập nhật driver card mạng |
+| Lỗi `The specified data could not be decrypted` khi tải | Bật [Cloudflare WARP](https://one.one.one.one/), đổi mạng, cắm dây, hoặc cập nhật driver card mạng |
 | Không cập nhật hay gỡ được bản Việt hóa | Thoát game trước |
 | Tab Việt hóa trống | Bấm **Khởi động lại app Việt hóa** |
 | Mod không nạp | Đổi **Loader mod** trong **Cài đặt**, hoặc bấm **Gỡ loader** rồi **Chơi** lại |
-| Bản Việt hóa báo lệch phiên bản | Game mới hơn bản dịch. Chờ nhóm dịch cập nhật |
+| Bản Việt hóa báo lệch phiên bản | Game mới hơn bản dịch, chờ nhóm dịch cập nhật |
 
-## Lưu ý
-
-Dùng mod và công cụ can thiệp vào game có thể khiến tài khoản bị khóa. Bạn tự chịu trách nhiệm khi dùng.
+</details>
 
 ## Nguồn và ghi công
 
 DoDo Launcher là dự án cộng đồng, **không thuộc** và không được bảo trợ bởi nhà phát hành Silver Palace hay các nhóm dưới đây. Bản quyền của từng thành phần thuộc về tác giả của nó.
 
+<details>
+<summary><b>Danh sách nguồn</b></summary>
+
+<br>
+
 | Nguồn | Dùng cho |
 |---|---|
-| [SilverPalaceTools](https://silverpalacetools.com) | App và bản dịch Việt hóa |
-| [Aurora](https://getaurora.moe) ([tài liệu](https://docs.getaurora.moe)) | Loader mod và danh sách addon; tham khảo tính năng |
+| [SilverPalaceTools](https://silverpalacetools.com/) | App và bản dịch Việt hóa |
+| [Aurora](https://getaurora.moe/) ([tài liệu](https://docs.getaurora.moe/)) | Loader mod và danh sách addon; tham khảo tính năng |
 | [SilverPalaceToolbox](https://dl.modulus.top/releases/silverpalace-toolbox/) | Gói tài nguyên đồ họa; tham khảo tính năng |
 | ARG Mod Manager | Tham khảo giao diện và cách quản lý mod |
-| [GameBanana](https://gamebanana.com) | Mod và thông tin mod |
-| [ReShade](https://reshade.me) | Filter hình ảnh |
-| [7-Zip](https://www.7-zip.org) | Giải nén |
+| [GameBanana](https://gamebanana.com/) | Mod và thông tin mod |
+| [ReShade](https://reshade.me/) | Filter hình ảnh |
+| [7-Zip](https://www.7-zip.org/) | Giải nén |
 | [Inter](https://rsms.me/inter/) (SIL OFL) | Phông chữ |
 
+</details>
+
 Tác giả của một thành phần muốn đổi cách ghi công hoặc gỡ nội dung, hãy mở [issue](https://github.com/DoModd/DoDoLauncher/issues).
+
+---
+
+<div align="center">
+<sub><a href="https://github.com/DoModd/DoDoLauncher/releases">Releases</a> · <a href="https://github.com/DoModd/DoDoLauncher/issues">Issues</a></sub>
+</div>
