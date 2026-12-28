@@ -25,7 +25,11 @@ Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Vi�
 
 </div>
 
-## Điểm nổi bật
+## Tính năng nổi bật
+
+| Hot reload khi đang chạy | GameBanana tích hợp | DLSS5 và ReShade | Việt hóa sẵn | Tự cập nhật |
+|:---:|:---:|:---:|:---:|:---:|
+| Bật/tắt mod không cần thoát game | Duyệt và cài mod trong launcher | Neural Rendering, Frame Gen, filter | App và bản dịch trong một cửa sổ | Báo bản mới, nháy taskbar |
 
 <table>
 <tr>
@@ -33,43 +37,53 @@ Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Vi�
 <h3>Quản lý Mod</h3>
 <ul>
 <li>Nhập, bật/tắt, đổi tên, chia nhóm, gán nhân vật, ghi chú</li>
-<li>Chọn nhiều mod cùng lúc, lưu preset</li>
-<li>Chế độ một mod cho mỗi nhân vật</li>
-<li>Cảnh báo mod trùng, đè nhau hoặc lỗi file</li>
-<li>Bật/tắt khi game đang chạy, rồi bấm phím hot reload của loader</li>
-<li>Sửa phím cho Snow, Camera+, HUD, FreeCam</li>
+<li>Chọn nhiều mod cùng lúc, lưu <b>preset</b>, chế độ <b>1 mod/nhân vật</b></li>
+<li>Cảnh báo <b>mod trùng, đè nhau hoặc lỗi file</b></li>
+<li>Bật/tắt mod <b>khi game đang chạy</b>, kèm hot reload của loader</li>
+<li>Sửa phím cho các bảng trong game (<code>Snow</code>, <code>Camera+</code>, <code>HUD</code>, <code>FreeCam</code>)</li>
 </ul>
 </td>
 <td width="50%" valign="top">
-<h3>GameBanana</h3>
+<h3>GameBanana tích hợp</h3>
 <ul>
-<li>Duyệt, tìm và cài mod ngay trong launcher</li>
-<li>Kiểm tra bản mới của mod đã cài</li>
-<li>Tải file lớn từ nhiều máy chủ</li>
-<li>Kiểm tra MD5</li>
-</ul>
-<h3>Đồ họa</h3>
-<ul>
-<li>DLSS5 (Neural Rendering), Frame Gen và cấu hình sẵn</li>
-<li>Bộ filter ReShade có ảnh xem trước và so sánh</li>
+<li>Duyệt, tìm và cài mod <b>ngay trong launcher</b></li>
+<li>Tự kiểm tra bản mới của mod đã cài</li>
+<li>Tải file lớn nhanh hơn qua <b>nhiều máy chủ cùng lúc</b>, kiểm tra <b>MD5</b></li>
 </ul>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<h3>Việt hóa</h3>
+<h3>Đồ họa và hiệu ứng</h3>
 <ul>
-<li>Chạy nguyên app SilverPalaceTools Việt Hóa bên trong launcher</li>
-<li>Tự cập nhật app và bản dịch</li>
+<li><b>DLSS5 (Neural Rendering)</b>, <b>Frame Gen</b> và cấu hình sẵn</li>
+<li>Bộ filter <b>ReShade</b> có <b>ảnh xem trước và so sánh</b></li>
 </ul>
 </td>
 <td width="50%" valign="top">
-<h3>Tiện ích khác</h3>
+<h3>Việt hóa tích hợp</h3>
 <ul>
-<li>Addon Manager, module <code>.asi</code>, mod Lua UE4SS, FreeCam</li>
-<li>Xem ảnh chụp</li>
-<li>Quản lý tải xuống, tạm dừng và tải tiếp</li>
-<li>Tự cập nhật launcher khi có bản mới</li>
+<li>Chạy nguyên app <b>SilverPalaceTools Việt Hóa</b> bên trong launcher</li>
+<li>Tự cập nhật app và bản dịch trước khi mở</li>
+<li>Báo rõ khi game đang giữ file, kèm <b>nút đóng game</b> nhanh</li>
+</ul>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<h3>Addon và tiện ích khác</h3>
+<ul>
+<li>Addon Manager, module <code>.asi</code>, mod Lua <b>UE4SS</b>, <b>FreeCam</b></li>
+<li>Xem ảnh chụp, quản lý tải xuống (<b>tạm dừng / tải tiếp</b>)</li>
+<li>Mở nhanh với màn hình nạp mượt, chuyển tab không trễ</li>
+</ul>
+</td>
+<td width="50%" valign="top">
+<h3>Cập nhật thông minh</h3>
+<ul>
+<li>Tự kiểm tra bản mới định kỳ</li>
+<li>Hiện nút báo khi có bản cập nhật mới và <b>nháy taskbar</b> để nhắc</li>
+<li>Có từ <code>v2026.12.26.1915</code></li>
 </ul>
 </td>
 </tr>
