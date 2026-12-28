@@ -1,5 +1,9 @@
 <div align="center">
 
+<sub><b>Tiếng Việt</b> · <a href="README.en.md">English</a></sub>
+
+<br><br>
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img alt="DoDo Launcher" src="assets/logo-light.svg" width="96" height="96"></picture>
 
 # **DoDo** `launcher`
@@ -83,7 +87,6 @@ Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Vi�
 <ul>
 <li>Tự kiểm tra bản mới định kỳ</li>
 <li>Hiện nút báo khi có bản cập nhật mới và <b>nháy taskbar</b> để nhắc</li>
-<li>Có từ <code>v2026.12.26.1915</code></li>
 </ul>
 </td>
 </tr>
