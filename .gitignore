@@ -1,0 +1,32 @@
+# Build
+bin/
+obj/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# Dữ liệu người dùng: cài đặt, tài nguyên tải về và mod
+Data/
+Mods/
+
+# Gói phát hành và file nén
+*.exe
+*.zip
+*.rar
+*.7z
+
+# Nhật ký
+*.log
+
+# Khóa, token, chứng chỉ cục bộ
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+*.snk
+secrets.*
+*token*
+*secret*

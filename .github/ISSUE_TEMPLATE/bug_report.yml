@@ -1,0 +1,83 @@
+name: Báo lỗi
+description: Launcher chạy sai, bị văng hoặc báo lỗi
+title: "[Lỗi] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã báo lỗi. Trước khi gửi, hãy xem mục **Xử lý sự cố** trong [README](https://github.com/DoModd/DoDoLauncher#readme): nhiều lỗi thường gặp đã có cách xử lý sẵn.
+  - type: dropdown
+    id: version
+    attributes:
+      label: Phiên bản DoDo Launcher
+      description: Xem trong tab **Cài đặt**, mục DoDo launcher, dòng bắt đầu bằng "Bản".
+      options:
+        - "1.0.0"
+        - "Cũ hơn 1.0.0 (số kiểu ngày giờ, ví dụ 2026.12.28.1859)"
+        - "Không rõ"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Hệ điều hành
+      options:
+        - "Windows 11"
+        - "Windows 10"
+    validations:
+      required: true
+  - type: dropdown
+    id: tab
+    attributes:
+      label: Tab hoặc chức năng bị lỗi
+      options:
+        - "Mod"
+        - "GameBanana"
+        - "Addon"
+        - "DLSS5 và Frame Gen"
+        - "Filter ReShade"
+        - "Việt hóa"
+        - "Module và Lua"
+        - "Ảnh chụp"
+        - "Tải xuống"
+        - "Cài đặt"
+        - "Nút Chơi, loader"
+        - "Bộ cài hoặc tự cập nhật launcher"
+        - "Khác"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi
+      description: Điều gì đã xảy ra, và nó khác gì so với điều bạn mong đợi?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Các bước tái hiện
+      placeholder: |
+        1. Mở tab ...
+        2. Bấm vào ...
+        3. Thấy lỗi ...
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Ảnh chụp và nhật ký
+      description: |
+        Kéo thả ảnh hoặc file vào ô này. Nhật ký lấy bằng nút **Nhật ký** ở góc dưới bên trái launcher, rồi sao chép nội dung dán vào đây.
+        Xóa tên người dùng Windows trong đường dẫn nếu bạn không muốn công khai. **Không** đăng token hay khóa cá nhân.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Trước khi gửi
+      options:
+        - label: Tôi đã xem mục Xử lý sự cố trong README
+          required: true
+        - label: Tôi đã tìm và chưa thấy issue nào giống lỗi này
+          required: true

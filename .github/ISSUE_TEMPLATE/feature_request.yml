@@ -1,0 +1,50 @@
+name: Đề xuất tính năng
+description: Gợi ý một tính năng hoặc cải tiến mới
+title: "[Đề xuất] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Cảm ơn bạn đã góp ý. Hãy xem [lịch sử thay đổi](https://github.com/DoModd/DoDoLauncher/blob/main/CHANGELOG.md) để chắc rằng tính năng chưa có.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Khu vực liên quan
+      options:
+        - "Quản lý mod"
+        - "GameBanana"
+        - "Addon"
+        - "Đồ họa (DLSS5, Frame Gen, ReShade)"
+        - "Việt hóa"
+        - "Giao diện"
+        - "Cập nhật và bộ cài"
+        - "Khác"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Bạn đang gặp bất tiện gì?
+      description: Mô tả tình huống cụ thể mà tính năng này giải quyết.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Bạn muốn launcher làm gì?
+      description: Mô tả cách bạn hình dung tính năng hoạt động. Có thể kèm ảnh minh họa.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Cách bạn đang tạm làm hiện nay
+      description: Không bắt buộc.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Trước khi gửi
+      options:
+        - label: Tôi đã tìm và chưa thấy đề xuất nào giống thế này
+          required: true

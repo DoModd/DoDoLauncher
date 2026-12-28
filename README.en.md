@@ -179,5 +179,5 @@ If an author wants the credit changed or content removed, please open an [issue]
 ---
 
 <div align="center">
-<sub><a href="https://github.com/DoModd/DoDoLauncher/releases">Releases</a> · <a href="https://github.com/DoModd/DoDoLauncher/issues">Issues</a></sub>
+<sub><a href="https://github.com/DoModd/DoDoLauncher/releases">Releases</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="CONTRIBUTING.md">Contributing</a> (Tiếng Việt) · <a href="https://github.com/DoModd/DoDoLauncher/issues/new/choose">New issue</a></sub>
 </div>
