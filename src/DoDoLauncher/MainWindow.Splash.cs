@@ -1,0 +1,49 @@
+﻿using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace DoDoLauncher;
+
+public partial class MainWindow
+{
+    /// <summary>
+    /// Opens every page once behind the loading screen, so their controls and pictures are already built
+    /// when the user gets to them. A slow network only costs its time limit.
+    /// </summary>
+    async Task PreloadAsync()
+    {
+        var total = Stopwatch.StartNew();
+        var home = Tabs.SelectedItem;
+        // The translation page is left out: opening it starts another program.
+        var pages = Tabs.Items.Cast<TabItem>().Where(t => (string)t.Header != "Việt hóa" && t != home).ToList();
+        try
+        {
+            SplashText.Text = "Đang nạp ảnh filter...";
+            SplashBar.Maximum = pages.Count + 1;
+            await PrepareFilterPicturesAsync();
+            SplashBar.Value = 1;
+
+            foreach (var page in pages)
+            {
+                SplashText.Text = $"Đang chuẩn bị {page.Header}...";
+                Tabs.SelectedItem = page;
+                await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+                if ((string)page.Header == "GameBanana")
+                {
+                    var clock = Stopwatch.StartNew();
+                    while (OnlineList.ItemsSource is null && clock.Elapsed < TimeSpan.FromSeconds(6)) await Task.Delay(100);
+                }
+                SplashBar.Value++;
+            }
+        }
+        catch (Exception e) { Log("Nạp sẵn chưa xong: " + e.Message); }
+        finally
+        {
+            Tabs.SelectedItem = home;
+            await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
+            Splash.Visibility = Visibility.Collapsed;
+            Log($"Đã nạp sẵn các trang trong {total.Elapsed.TotalSeconds:0.0} giây.");
+        }
+    }
+}

@@ -11,6 +11,9 @@ obj/
 Data/
 Mods/
 
+# Kết quả của script phát hành
+DoDoLauncher-Setup/
+
 # Gói phát hành và file nén
 *.exe
 *.zip

@@ -176,5 +176,5 @@ Tác giả của một thành phần muốn đổi cách ghi công hoặc gỡ n
 ---
 
 <div align="center">
-<sub><a href="https://github.com/DoModd/DoDoLauncher/releases">Releases</a> · <a href="CHANGELOG.md">Lịch sử thay đổi</a> · <a href="CONTRIBUTING.md">Đóng góp</a> · <a href="https://github.com/DoModd/DoDoLauncher/issues/new/choose">Tạo issue</a></sub>
+<sub><a href="https://github.com/DoModd/DoDoLauncher/releases">Releases</a> · <a href="CHANGELOG.md">Lịch sử thay đổi</a> · <a href="CONTRIBUTING.md">Đóng góp</a> · <a href="src">Mã nguồn</a> · <a href="https://github.com/DoModd/DoDoLauncher/issues/new/choose">Tạo issue</a></sub>
 </div>

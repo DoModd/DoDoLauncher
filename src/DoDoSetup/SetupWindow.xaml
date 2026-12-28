@@ -1,0 +1,65 @@
+<Window x:Class="DoDoSetup.SetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cài DoDo launcher" Width="580" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#0F1014" Foreground="#F4F4F5"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="Background" Value="#1C1D22" />
+            <Setter Property="Padding" Value="18,9" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" CornerRadius="10" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Face" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#F4F4F5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </Window.Resources>
+    <StackPanel Margin="28,24">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+            <Border Width="44" Height="44" CornerRadius="13" Background="White">
+                <TextBlock Text="D" Foreground="#090909" FontSize="24" FontWeight="Black" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock FontSize="20">
+                    <Run Text="DoDo" FontWeight="Bold" /><Run Text=" launcher" Foreground="#A1A1AA" />
+                </TextBlock>
+                <TextBlock x:Name="Subtitle" Foreground="#A1A1AA" FontSize="12" />
+            </StackPanel>
+        </StackPanel>
+
+        <StackPanel x:Name="Options">
+            <TextBlock Text="Cài vào" Foreground="#A1A1AA" Margin="0,0,0,6" />
+            <DockPanel Margin="0,0,0,14">
+                <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Chọn..." Click="OnBrowse" Margin="8,0,0,0" />
+                <TextBox x:Name="FolderBox" Background="#17181C" Foreground="#F4F4F5" CaretBrush="#F4F4F5" BorderBrush="#2A2B31" Padding="8,7" VerticalContentAlignment="Center" />
+            </DockPanel>
+            <CheckBox x:Name="DesktopBox" Content="Tạo lối tắt ngoài màn hình" IsChecked="True" />
+            <CheckBox x:Name="MenuBox" Content="Thêm vào menu Start" IsChecked="True" />
+        </StackPanel>
+
+        <ProgressBar x:Name="Progress" Height="6" Maximum="1" Margin="0,10,0,8" Background="#1C1D22" Foreground="#FFFFFF" BorderThickness="0" Visibility="Collapsed" />
+        <TextBlock x:Name="Status" Foreground="#A1A1AA" TextWrapping="Wrap" MinHeight="34" />
+
+        <Button x:Name="MainButton" Click="OnMain" Background="#FFFFFF" Foreground="#090909" FontWeight="Bold" FontSize="14" Padding="0,13" Margin="0,8,0,0" />
+    </StackPanel>
+</Window>

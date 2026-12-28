@@ -1,6 +1,6 @@
 # Đóng góp cho DoDo Launcher
 
-Cảm ơn bạn đã quan tâm. Hiện **mã nguồn chưa được công khai**, nên đóng góp chủ yếu qua issue và tài liệu.
+Cảm ơn bạn đã quan tâm. Mã nguồn nằm trong thư mục [`src/`](src) để mọi người đọc và kiểm tra. **Giấy phép chưa được chọn**: cho đến khi có file `LICENSE`, mọi quyền được bảo lưu, bạn được xem nhưng chưa được sao chép hay phân phối lại.
 
 ## Báo lỗi
 
@@ -23,7 +23,17 @@ Dùng [mẫu đề xuất tính năng](https://github.com/DoModd/DoDoLauncher/is
 - **README và tài liệu:** sửa `README.md` (tiếng Việt) và `README.en.md` (tiếng Anh) rồi gửi Pull Request. Sửa lỗi chính tả, dịch sát hơn hay bổ sung hướng dẫn đều được hoan nghênh.
 - **Giao diện launcher:** gửi ý tưởng hoặc ảnh minh họa qua mẫu đề xuất tính năng, chọn khu vực **Giao diện**.
 
-Pull Request vào mã chương trình chưa nhận được cho đến khi mã nguồn công khai.
+Pull Request vào mã chương trình chưa nhận được cho đến khi có giấy phép.
+
+## Dựng từ mã nguồn
+
+Cần Windows và [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
+
+```powershell
+dotnet build src/DoDoLauncher/DoDoLauncher.csproj -c Release
+```
+
+Bộ cài nằm ở `src/DoDoSetup` (.NET Framework 4.8). Mã cục bộ như `Data/` và `Mods/` không bao giờ được đưa lên repo.
 
 ## Ghi công
 
