@@ -76,7 +76,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
     {
         var uri = new Uri(url);
         if (uri.Scheme != "https" || uri.Host != "assets.silverpalacetools.com")
-            throw new InvalidDataException("Link tải lạ: " + url);
+            throw new InvalidDataException(Loc.T("Link tải lạ: ") + url);
         if (sha256.Length != 64 || !sha256.All(char.IsAsciiHexDigit)) throw new InvalidDataException($"Sai SHA-256: {url}");
         // Resumed downloads: a single request often dies part way on a poor connection. Named after the
         // hash, so a later try continues it and never continues a different file.
@@ -122,7 +122,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
         if (await Run(setup, "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART") == 0) return;
         // The wizard shows what the silent run could not.
         var code = await Run(setup, "");
-        if (code != 0) throw new InvalidOperationException("Bộ cài app Việt hóa lỗi, mã " + code);
+        if (code != 0) throw new InvalidOperationException(Loc.T("Bộ cài app Việt hóa lỗi, mã ") + code);
     }
 
     public static bool IsNewer(string? latest, string? installed) =>
@@ -136,7 +136,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
     /// </summary>
     public static async Task<FileStream> DownloadTool(ViManifest manifest)
     {
-        if (!Version.TryParse(manifest.AppVersion, out _)) throw new InvalidDataException("Phiên bản lạ: " + manifest.AppVersion);
+        if (!Version.TryParse(manifest.AppVersion, out _)) throw new InvalidDataException(Loc.T("Phiên bản lạ: ") + manifest.AppVersion);
         var name = $"SilverPalaceTools-VietHoa-Setup-{manifest.AppVersion}.exe";
         var folder = FreshFolder("dodo-vi-setup-");
         var path = Path.Combine(folder, name);
@@ -148,7 +148,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
             var info = FileVersionInfo.GetVersionInfo(path);
             if (info.ProductName?.StartsWith("SilverPalaceTools", StringComparison.Ordinal) != true
                 || info.ProductVersion?.Trim() != manifest.AppVersion)
-                throw new InvalidDataException("File tải về không phải bộ cài app Việt hóa " + manifest.AppVersion);
+                throw new InvalidDataException(Loc.T("File tải về không phải bộ cài app Việt hóa ") + manifest.AppVersion);
             return held;
         }
         catch
@@ -166,10 +166,10 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
         foreach (var file in manifest.Files)
         {
             if (file.Name != Path.GetFileName(file.Name) || file.Name.Length == 0)
-                throw new InvalidDataException("Tên file lạ: " + file.Name);
+                throw new InvalidDataException(Loc.T("Tên file lạ: ") + file.Name);
             var current = Path.Combine(DataDir, file.Name);
             if (File.Exists(current) && Files.Sha256(current).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) continue;
-            progress?.Report("Đang tải " + file.Name);
+            progress?.Report(Loc.T("Đang tải ") + file.Name);
             downloaded.Add((file.Name, await Fetch(file.Url, file.Sha256)));
         }
 
@@ -190,7 +190,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
     /// </summary>
     public async Task<string> Build(bool gameFonts, string uidFooter)
     {
-        if (!File.Exists(ToolExe)) throw new FileNotFoundException("Chưa cài SilverPalaceTools Việt Hóa.", ToolExe);
+        if (!File.Exists(ToolExe)) throw new FileNotFoundException(Loc.T("Chưa cài SilverPalaceTools Việt Hóa."), ToolExe);
         var output = Path.Combine(Path.GetTempPath(), "dodo-vi-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(output);
 
@@ -214,7 +214,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
         catch (OperationCanceledException)
         {
             process.Kill();
-            throw new TimeoutException("Dựng bản Việt hóa quá 3 phút.");
+            throw new TimeoutException(Loc.T("Dựng bản Việt hóa quá 3 phút."));
         }
 
         var log = await stdout + await stderr;
@@ -222,12 +222,12 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
             || !File.Exists(Path.Combine(output, "SilverPalace", "Binaries", "Win64", PakName)))
         {
             Directory.Delete(output, true);
-            throw new InvalidOperationException("Dựng bản Việt hóa lỗi: " + log.Trim().Split('\n').LastOrDefault());
+            throw new InvalidOperationException(Loc.T("Dựng bản Việt hóa lỗi: ") + log.Trim().Split('\n').LastOrDefault());
         }
         if (gameFonts && WantsCustomFont() && !log.Contains("GAME_FONT "))
         {
             Directory.Delete(output, true);
-            throw new InvalidOperationException("Bản dựng không có font đã chọn, chưa cài. Thử font khác.");
+            throw new InvalidOperationException(Loc.T("Bản dựng không có font đã chọn, chưa cài. Thử font khác."));
         }
         return output;
     }
@@ -243,10 +243,10 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
         {
             var source = Path.Combine(buildOutput, rel);
             var target = Path.Combine(game.Root, rel);
-            if (!File.Exists(source)) throw new FileNotFoundException("Bản dựng thiếu file.", source);
+            if (!File.Exists(source)) throw new FileNotFoundException(Loc.T("Bản dựng thiếu file."), source);
             if (File.Exists(target) && rel.EndsWith(".dll") && Files.Sha256(target) != Files.Sha256(source)
                 && !known.Any(k => k.Path == rel && k.Sha256 == Files.Sha256(target)))
-                throw new IOException($"{target} là của chương trình khác, không ghi đè.");
+                throw new IOException(Loc.TF("{0} là của chương trình khác, không ghi đè.", target));
         }
 
         var installed = new JsonArray();
@@ -287,7 +287,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
 
     public List<string> Uninstall()
     {
-        if (!File.Exists(RecordPath)) throw new InvalidOperationException("Chưa cài bản Việt hóa.");
+        if (!File.Exists(RecordPath)) throw new InvalidOperationException(Loc.T("Chưa cài bản Việt hóa."));
         var skipped = new List<string>();
         var root = Path.GetFullPath(game.Root) + Path.DirectorySeparatorChar;
         foreach (var (relative, sha) in ReadInstalled())
@@ -322,7 +322,7 @@ public sealed class VietHoa(GamePaths game, AppPaths app, string localAppData)
 
     JsonObject ReadConfig() => File.Exists(ConfigPath) && JsonNode.Parse(File.ReadAllText(ConfigPath)) is JsonObject config
         ? config
-        : throw new FileNotFoundException("Chưa có config.json của app Việt hóa. Mở app đó một lần trước.", ConfigPath);
+        : throw new FileNotFoundException(Loc.T("Chưa có config.json của app Việt hóa. Mở app đó một lần trước."), ConfigPath);
 
     void WriteConfig(JsonObject config) =>
         File.WriteAllText(ConfigPath, config.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));

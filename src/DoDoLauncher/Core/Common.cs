@@ -11,6 +11,8 @@ public sealed class Settings
     public string GameRoot { get; set; } = @"C:\Program Files\SilverPalaceLauncherGlobal\Silver Palace";
     public bool OneModPerCharacter { get; set; }
     public string LoaderDll { get; set; } = "dbghelp.dll";
+    // Null until the user has been asked; "auto" | "vi" | "en".
+    public string? Language { get; set; }
     // Adult mods stay hidden until the user asks for them.
     public bool ShowRated { get; set; }
     // Null until the user has been asked whether to move the mods next to the launcher.

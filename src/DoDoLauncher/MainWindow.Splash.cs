@@ -16,17 +16,17 @@ public partial class MainWindow
         var total = Stopwatch.StartNew();
         var home = Tabs.SelectedItem;
         // The translation page is left out: opening it starts another program.
-        var pages = Tabs.Items.Cast<TabItem>().Where(t => (string)t.Header != "Việt hóa" && t != home).ToList();
+        var pages = Tabs.Items.Cast<TabItem>().Where((t, i) => i != 5 && t != home).ToList();
         try
         {
-            SplashText.Text = "Đang nạp ảnh filter...";
+            SplashText.Text = Loc.T("Đang nạp ảnh filter...");
             SplashBar.Maximum = pages.Count + 1;
             await PrepareFilterPicturesAsync();
             SplashBar.Value = 1;
 
             foreach (var page in pages)
             {
-                SplashText.Text = $"Đang chuẩn bị {page.Header}...";
+                SplashText.Text = Loc.TF("Đang chuẩn bị {0}...", page.Header);
                 Tabs.SelectedItem = page;
                 await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
                 if ((string)page.Header == "GameBanana")
@@ -37,13 +37,13 @@ public partial class MainWindow
                 SplashBar.Value++;
             }
         }
-        catch (Exception e) { Log("Nạp sẵn chưa xong: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("Nạp sẵn chưa xong: ") + e.Message); }
         finally
         {
             Tabs.SelectedItem = home;
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             Splash.Visibility = Visibility.Collapsed;
-            Log($"Đã nạp sẵn các trang trong {total.Elapsed.TotalSeconds:0.0} giây.");
+            Log(Loc.TF("Đã nạp sẵn các trang trong {0:0.0} giây.", total.Elapsed.TotalSeconds));
         }
     }
 }

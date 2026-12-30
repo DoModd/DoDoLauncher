@@ -53,13 +53,13 @@ public sealed class Dlss5(GamePaths game, AppPaths app, string localAppData)
         "game" => game.Win64,
         "runtime" => Path.Combine(localAppData, "DLSS5-NR", "runtime", "intel", "xess-3.0.2"),
         "streamline" => Path.Combine(localAppData, "DLSS5-NR", "runtime", "streamline", "2.14.16"),
-        _ => throw new InvalidDataException($"Scope lạ trong bản ghi cài đặt: {scope}"),
+        _ => throw new InvalidDataException(Loc.TF("Scope lạ trong bản ghi cài đặt: {0}", scope)),
     };
 
     static string SafeName(string name) =>
         name == Path.GetFileName(name) && name is not ("" or "." or "..")
             ? name
-            : throw new InvalidDataException($"Tên file không hợp lệ: {name}");
+            : throw new InvalidDataException(Loc.TF("Tên file không hợp lệ: {0}", name));
 
     string PackDir(GpuClass gpu) => Path.Combine(app.Dlss5, gpu.ToString());
 
@@ -70,10 +70,10 @@ public sealed class Dlss5(GamePaths game, AppPaths app, string localAppData)
     /// <summary>Copies the install currently in the game folder into the launcher's own store.</summary>
     public int Capture(GpuClass gpu)
     {
-        if (gpu == GpuClass.Unsupported) throw new InvalidOperationException("Máy này không có card RTX.");
+        if (gpu == GpuClass.Unsupported) throw new InvalidOperationException(Loc.T("Máy này không có card RTX."));
         var recordPath = Path.Combine(game.Win64, "sp-dlss5-install.json");
         if (!File.Exists(recordPath))
-            throw new FileNotFoundException("Chưa thấy bản DLSS5 nào do Toolbox cài. Cài bằng Toolbox một lần rồi lưu lại.", recordPath);
+            throw new FileNotFoundException(Loc.T("Chưa thấy bản DLSS5 nào do Toolbox cài. Cài bằng Toolbox một lần rồi lưu lại."), recordPath);
 
         // The Toolbox re-signs its proxy DLL after install, so the signed hash is also accepted.
         var signed = new Dictionary<string, string>();
@@ -100,7 +100,7 @@ public sealed class Dlss5(GamePaths game, AppPaths app, string localAppData)
             // ReShade rewrites its own ini while the game runs.
             var userEditable = name.EndsWith(".ini", StringComparison.OrdinalIgnoreCase);
             if (!userEditable && actual != expected && actual != signed.GetValueOrDefault(expected))
-                throw new InvalidDataException($"{name} đã bị thay đổi so với bản Toolbox cài, không lưu.");
+                throw new InvalidDataException(Loc.TF("{0} đã bị thay đổi so với bản Toolbox cài, không lưu.", name));
 
             Directory.CreateDirectory(Path.Combine(staging, scope));
             File.Copy(source, Path.Combine(staging, scope, name));
@@ -132,7 +132,7 @@ public sealed class Dlss5(GamePaths game, AppPaths app, string localAppData)
             files.Add(new PackFile(parts[0], SafeName(parts[1]), entry.Sha256.ToLowerInvariant()));
             return Path.Combine(staging, parts[0], parts[1]);
         });
-        if (!files.Any(f => f.Name == "dxgi.dll")) throw new InvalidDataException("Gói không có ReShade (dxgi.dll).");
+        if (!files.Any(f => f.Name == "dxgi.dll")) throw new InvalidDataException(Loc.T("Gói không có ReShade (dxgi.dll)."));
         Files.WriteJson(Path.Combine(staging, Manifest), new Pack(gpu, files));
         if (Directory.Exists(PackDir(gpu))) Directory.Delete(PackDir(gpu), true);
         Directory.Move(staging, PackDir(gpu));
@@ -143,12 +143,12 @@ public sealed class Dlss5(GamePaths game, AppPaths app, string localAppData)
     {
         // Everything is checked before the working install is touched.
         var pack = Load(gpu) ?? throw new InvalidOperationException(
-            $"Chưa có gói DLSS5 cho {gpu}. Bấm 'Lưu bản đang cài' trước.");
+            Loc.TF("Chưa có gói DLSS5 cho {0}. Bấm 'Lưu bản đang cài' trước.", gpu));
 
         var sources = pack.Files.Select(f => (File: f, Source: Path.Combine(PackDir(gpu), f.Scope, SafeName(f.Name)))).ToList();
         foreach (var (file, source) in sources)
             if (Files.Sha256(source) != file.Sha256)
-                throw new InvalidDataException($"Gói bị hỏng: {file.Name}");
+                throw new InvalidDataException(Loc.TF("Gói bị hỏng: {0}", file.Name));
 
         // A reinstall must not throw away the hotkeys and settings the player has in the ini files.
         var kept = new List<(string Path, byte[] Bytes)>();
@@ -211,7 +211,7 @@ public sealed class Dlss5(GamePaths game, AppPaths app, string localAppData)
     public List<string> Uninstall()
     {
         var installed = Files.ReadJson<List<InstalledFile>>(app.Dlss5Record)
-            ?? throw new InvalidOperationException("Launcher này chưa cài DLSS5, nên không gỡ gì cả.");
+            ?? throw new InvalidOperationException(Loc.T("Launcher này chưa cài DLSS5, nên không gỡ gì cả."));
         var skipped = new List<string>();
         foreach (var file in installed)
         {

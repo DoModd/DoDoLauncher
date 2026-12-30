@@ -1,4 +1,4 @@
-namespace DoDoLauncher.Core;
+﻿namespace DoDoLauncher.Core;
 
 public sealed record DeployedFile(string Path, string Sha256);
 
@@ -12,7 +12,7 @@ public sealed class Loader(GamePaths game, AppPaths app, string wrapper = "dbghe
         string From(string relative) => Path.Combine(app.Loader, relative);
         string Engine(string relative) => Path.Combine(game.Win64, "Everlight", relative);
 
-        var dll = Wrappers.Contains(wrapper) ? wrapper : throw new InvalidDataException("Loader lạ: " + wrapper);
+        var dll = Wrappers.Contains(wrapper) ? wrapper : throw new InvalidDataException(Loc.T("Loader lạ: ") + wrapper);
         yield return (From(Path.Combine("Wrappers", dll)), Path.Combine(game.Root, dll));
         yield return (From(Path.Combine("Wrappers", dll)), Path.Combine(game.Win64, dll));
         yield return (From("Everlight.asi"), Engine("Everlight.asi"));
@@ -45,9 +45,9 @@ public sealed class Loader(GamePaths game, AppPaths app, string wrapper = "dbghe
         var plan = Plan().ToList();
         foreach (var (source, target) in plan)
         {
-            if (!File.Exists(source)) throw new FileNotFoundException("Thiếu file loader", source);
+            if (!File.Exists(source)) throw new FileNotFoundException(Loc.T("Thiếu file loader"), source);
             if (File.Exists(target) && !KeptSettings(target) && Files.Sha256(target) != Files.Sha256(source))
-                throw new IOException($"{target} đã tồn tại và không phải bản của launcher này. Hãy đóng/gỡ loader của launcher khác trước.");
+                throw new IOException(Loc.TF("{0} đã tồn tại và không phải bản của launcher này. Hãy đóng/gỡ loader của launcher khác trước.", target));
         }
 
         var record = new List<DeployedFile>();

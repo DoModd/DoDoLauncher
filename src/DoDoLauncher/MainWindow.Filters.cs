@@ -12,26 +12,26 @@ public sealed record FilterCard(FilterPreset? Preset, string File, string Title,
 {
     public string Flags => string.Join(" · ", new[]
     {
-        Active ? "Đang dùng" : null, Preset?.Mine == true ? "Của tôi" : null, Preset?.Edited == true ? "Đã chỉnh trong game" : null,
+        Active ? Loc.T("Đang dùng") : null, Preset?.Mine == true ? Loc.T("Của tôi") : null, Preset?.Edited == true ? Loc.T("Đã chỉnh trong game") : null,
     }.OfType<string>());
     public Visibility FlagVisibility => Flags.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public string CostDots => Preset is null ? "—" : new string('●', Preset.Cost) + new string('○', 3 - Preset.Cost);
-    public string CostName => Preset?.Cost switch { 3 => "Nặng", 2 => "Vừa", 1 => "Nhẹ", _ => "Không tốn hiệu năng" };
-    public string TagText => Preset is null ? "Ảnh gốc" : string.Join(" · ", Preset.Tags);
-    public string EffectText => Preset is null ? "Chỉ giữ DLSS5 và frame gen"
-        : Preset.Effects.Count > 0 ? string.Join(", ", Preset.Effects) : "Hiệu ứng tuỳ chỉnh";
+    public string CostName => Preset?.Cost switch { 3 => Loc.T("Nặng"), 2 => Loc.T("Vừa"), 1 => Loc.T("Nhẹ"), _ => Loc.T("Không tốn hiệu năng") };
+    public string TagText => Preset is null ? Loc.T("Ảnh gốc") : string.Join(" · ", Preset.Tags);
+    public string EffectText => Preset is null ? Loc.T("Chỉ giữ DLSS5 và frame gen")
+        : Preset.Effects.Count > 0 ? string.Join(", ", Preset.Effects) : Loc.T("Hiệu ứng tuỳ chỉnh");
     public string Note => Preset?.Note ?? "";
     public string? NoteTip => Note.Length > 0 ? Note : null;
-    public string MissingText => Preset?.Missing.Count > 0 ? $"Thiếu {Preset.Missing.Count} shader: {string.Join(", ", Preset.Missing)}" : "";
+    public string MissingText => Preset?.Missing.Count > 0 ? Loc.TF("Thiếu {0} shader: {1}", Preset.Missing.Count, string.Join(", ", Preset.Missing)) : "";
     public Visibility MissingVisibility => MissingText.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
     public Visibility DeleteVisibility => Preset?.Mine == true ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ToolsVisibility => Preset is null ? Visibility.Collapsed : Visibility.Visible;
-    public string Action => Active ? "Đã áp dụng" : "Áp dụng";
+    public string Action => Active ? Loc.T("Đã áp dụng") : Loc.T("Áp dụng");
 }
 
 public partial class MainWindow
 {
-    const string MineTag = "Của tôi";
+    static string MineTag => Loc.T("Của tôi");
     FilterLibrary _filters = null!;
     List<FilterPreset> _presets = [];
     string _tag = "";
@@ -46,31 +46,31 @@ public partial class MainWindow
         var current = live ?? _filters.Current();
 
         FilterText.Text = info is null
-            ? "Launcher chưa có bộ filter. Bản cơ bản khoảng 24 MB, bản đầy đủ khoảng 292 MB."
+            ? Loc.T("Launcher chưa có bộ filter. Bản cơ bản khoảng 24 MB, bản đầy đủ khoảng 292 MB.")
             : $"{(info.Version is null ? "Không rõ phiên bản" : "v" + info.Version)} · {(info.Full ? "bản đầy đủ" : "bản preset")} · " +
               $"{info.Presets} preset · {info.Shaders} shader · {info.Textures} texture · {info.Size / 1048576.0:0} MB";
-        FilterCurrent.Text = !_filters.HasReShade ? "Chưa cài ReShade"
-            : current is null ? "Chưa chọn"
-            : current.Equals(FilterLibrary.Off, StringComparison.OrdinalIgnoreCase) ? "Đã tắt filter"
+        FilterCurrent.Text = !_filters.HasReShade ? Loc.T("Chưa cài ReShade")
+            : current is null ? Loc.T("Chưa chọn")
+            : current.Equals(FilterLibrary.Off, StringComparison.OrdinalIgnoreCase) ? Loc.T("Đã tắt filter")
             : _presets.FirstOrDefault(p => p.File.Equals(current, StringComparison.OrdinalIgnoreCase))?.Title ?? current;
         FilterLive.Text = !GamePaths.IsGameRunning() ? ""
-            : live is not null ? "Game đang chạy: bấm Áp dụng là đổi ngay" : "Game đang chạy, không thấy addon đổi filter";
+            : live is not null ? Loc.T("Game đang chạy: bấm Áp dụng là đổi ngay") : Loc.T("Game đang chạy, không thấy addon đổi filter");
 
-        var notice = !_filters.HasReShade ? "Filter chạy bằng ReShade. Cài DLSS5 ở tab 'DLSS5 và Frame Gen' trước."
-            : info is not null && _filters.NeedsSync() ? "Có filter chưa được chép vào game. Bấm 'Đồng bộ vào game'."
+        var notice = !_filters.HasReShade ? Loc.T("Filter chạy bằng ReShade. Cài DLSS5 ở tab 'DLSS5 và Frame Gen' trước.")
+            : info is not null && _filters.NeedsSync() ? Loc.T("Có filter chưa được chép vào game. Bấm 'Đồng bộ vào game'.")
             : "";
         if (_filterUpdate is not null && _filterUpdate.Version != info?.Version)
-            notice = $"Máy chủ có bộ filter v{_filterUpdate.Version} (bản preset {_filterUpdate.Size / 1048576.0:0} MB). {notice}";
+            notice = Loc.TF("Máy chủ có bộ filter v{0} (bản preset {1:0} MB). {2}", _filterUpdate.Version, _filterUpdate.Size / 1048576.0, notice);
         FilterNotice.Text = notice;
         FilterNoticeBox.Visibility = notice.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
-        FilterGetButton.Content = info is null ? "Tải bộ filter" : "Cập nhật bộ filter";
+        FilterGetButton.Content = info is null ? Loc.T("Tải bộ filter") : Loc.T("Cập nhật bộ filter");
         FilterFullButton.Visibility = info?.Full == true ? Visibility.Collapsed : Visibility.Visible;
         FilterRemoveButton.Visibility = info is null ? Visibility.Collapsed : Visibility.Visible;
 
         string Key(string name) => DescribeHotkey(_filters.HasReShade ? _graphics.Open().Get("INPUT", name) : null);
-        FilterLegend.Text = "Chấm tròn là mức tốn hiệu năng: ● nhẹ, ●● vừa, ●●● nặng."
-            + (_filters.HasReShade ? $"  Trong game: {Key("KeyNextPreset")} / {Key("KeyPreviousPreset")} đổi preset kế tiếp / trước." : "");
+        FilterLegend.Text = Loc.T("Chấm tròn là mức tốn hiệu năng: ● nhẹ, ●● vừa, ●●● nặng.")
+            + (_filters.HasReShade ? Loc.TF("  Trong game: {0} / {1} đổi preset kế tiếp / trước.", Key("KeyNextPreset"), Key("KeyPreviousPreset")) : "");
 
         ShowTags();
         ShowCards(current);
@@ -105,7 +105,7 @@ public partial class MainWindow
         {
             var button = new RadioButton
             {
-                Style = (Style)FindResource("Segment"), GroupName = "FilterTag", Content = tag.Length == 0 ? "Tất cả" : tag,
+                Style = (Style)FindResource("Segment"), GroupName = "FilterTag", Content = tag.Length == 0 ? Loc.T("Tất cả") : tag,
                 IsChecked = tag == _tag, Tag = tag, Margin = new Thickness(0, 0, 4, 4),
             };
             button.Checked += (sender, _) =>
@@ -131,13 +131,13 @@ public partial class MainWindow
             _filters.HasReShade && !file.Equals(current, StringComparison.OrdinalIgnoreCase));
 
         var cards = _presets.Where(Matches).Select(p => Card(p, p.File, p.Title)).ToList();
-        if (_tag.Length == 0 && text.Length == 0) cards.Add(Card(null, FilterLibrary.Off, "Tắt filter"));
+        if (_tag.Length == 0 && text.Length == 0) cards.Add(Card(null, FilterLibrary.Off, Loc.T("Tắt filter")));
         FilterList.ItemsSource = cards;
     }
 
     void ShowCompare()
     {
-        var pictures = _presets.Select(p => (p.File, p.Title)).Prepend((File: FilterLibrary.Off, Title: "Ảnh gốc"))
+        var pictures = _presets.Select(p => (p.File, p.Title)).Prepend((File: FilterLibrary.Off, Title: Loc.T("Ảnh gốc")))
             .Where(p => _filters.Preview(p.File, false) is not null)
             .Select(p => new CompareChoice(p.File, p.Title)).ToList();
         var left = (LeftFilter.SelectedItem as CompareChoice)?.File;
@@ -211,25 +211,25 @@ public partial class MainWindow
         var card = FilterOf(sender);
         if (!GamePaths.IsGameRunning())
         {
-            Change(() => { _filters.Apply(card.File); Log("Đã chọn filter: " + card.Title); });
+            Change(() => { _filters.Apply(card.File); Log(Loc.T("Đã chọn filter: ") + card.Title); });
             Guard(ShowFilters);
             return;
         }
         try
         {
             if (_filters.LivePreset() is null)
-                throw new InvalidOperationException("Đang chạy game mà addon đổi filter không hoạt động, thoát game rồi chọn.");
+                throw new InvalidOperationException(Loc.T("Đang chạy game mà addon đổi filter không hoạt động, thoát game rồi chọn."));
             Log(await _filters.ApplyLive(card.File)
-                ? "Đã đổi filter ngay trong game: " + card.Title
-                : "Đã gửi yêu cầu nhưng game chưa xác nhận: " + card.Title);
+                ? Loc.T("Đã đổi filter ngay trong game: ") + card.Title
+                : Loc.T("Đã gửi yêu cầu nhưng game chưa xác nhận: ") + card.Title);
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
         Guard(ShowFilters);
     }
 
     void OnInstallFilters(object sender, RoutedEventArgs e)
     {
-        Change(() => Log($"Đã chép {_filters.Sync()} file filter vào game."));
+        Change(() => Log(Loc.TF("Đã chép {0} file filter vào game.", _filters.Sync())));
         Guard(ShowFilters);
     }
 
@@ -248,7 +248,7 @@ public partial class MainWindow
 
     void ImportFilters(IEnumerable<string> paths)
     {
-        foreach (var path in paths) Guard(() => Log($"Đã nhập {_filters.Import(path)} mục từ {Path.GetFileName(path)}."));
+        foreach (var path in paths) Guard(() => Log(Loc.TF("Đã nhập {0} mục từ {1}.", _filters.Import(path), Path.GetFileName(path))));
         if (_filters.HasReShade && !GamePaths.IsGameRunning()) Guard(() => _filters.Sync());
         Guard(ShowFilters);
     }
@@ -257,13 +257,13 @@ public partial class MainWindow
     {
         var folder = Directory.Exists(_filters.GamePresets) ? _filters.GamePresets : Path.Combine(_filters.Store, "Presets");
         if (Directory.Exists(folder)) Open(folder);
-        else Log("Chưa có thư mục preset.");
+        else Log(Loc.T("Chưa có thư mục preset."));
     }
 
     void OnFilterDelete(object sender, RoutedEventArgs e)
     {
         var card = FilterOf(sender);
-        if (MessageBox.Show(this, $"Chuyển preset '{card.Title}' vào Thùng rác?", Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(this, Loc.TF("Chuyển preset '{0}' vào Thùng rác?", card.Title), Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         Change(() =>
         {
             foreach (var file in new[] { Path.Combine(_filters.GamePresets, card.File), Path.Combine(_filters.UserStore, "Presets", card.File) })
@@ -274,7 +274,7 @@ public partial class MainWindow
 
     void OnFilterRemovePack(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, "Xoá bộ filter đã tải trong launcher (chuyển vào Thùng rác)? Filter đã chép vào game và preset của bạn vẫn giữ.",
+        if (MessageBox.Show(this, Loc.T("Xoá bộ filter đã tải trong launcher (chuyển vào Thùng rác)? Filter đã chép vào game và preset của bạn vẫn giữ."),
                 Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         Guard(() =>
         {
@@ -286,7 +286,7 @@ public partial class MainWindow
     void OnCoverPick(object sender, RoutedEventArgs e)
     {
         var card = FilterOf(sender);
-        var dialog = new OpenFileDialog { Filter = "Ảnh|*.png;*.jpg;*.jpeg;*.webp" };
+        var dialog = new OpenFileDialog { Filter = Loc.T("Ảnh|*.png;*.jpg;*.jpeg;*.webp") };
         if (dialog.ShowDialog() != true) return;
         Guard(() => { _filters.SetCover(card.File, dialog.FileName); ShowFilters(); });
     }
@@ -296,7 +296,7 @@ public partial class MainWindow
         var card = FilterOf(sender);
         Guard(() =>
         {
-            var shot = Screenshots().FirstOrDefault() ?? throw new FileNotFoundException("Chưa có ảnh chụp nào.");
+            var shot = Screenshots().FirstOrDefault() ?? throw new FileNotFoundException(Loc.T("Chưa có ảnh chụp nào."));
             _filters.SetCover(card.File, shot);
             ShowFilters();
         });
@@ -314,25 +314,25 @@ public partial class MainWindow
         {
             _filterUpdate = (await Downloader.Catalog()).First(c => c.Id == "reshade-filters" && c.Edition != "full");
             var have = _filters.Info()?.Version;
-            Log(have == _filterUpdate.Version ? $"Bộ filter v{have} là mới nhất." : $"Máy chủ đang có bộ filter v{_filterUpdate.Version}.");
+            Log(have == _filterUpdate.Version ? Loc.TF("Bộ filter v{0} là mới nhất.", have) : Loc.TF("Máy chủ đang có bộ filter v{0}.", _filterUpdate.Version));
             ShowFilters();
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
     }
 
     async void OnFilterDownload(object sender, RoutedEventArgs e) => await DownloadFilters("presets");
     async void OnFilterDownloadFull(object sender, RoutedEventArgs e) => await DownloadFilters("full");
 
-    Task DownloadFilters(string edition) => Download("bộ filter", async progress =>
+    Task DownloadFilters(string edition) => Download(Loc.T("bộ filter"), async progress =>
     {
         var entry = (await Downloader.Catalog()).First(c => c.Id == "reshade-filters" && (c.Edition ?? "presets") == edition);
         var pack = await _downloader.GetPack(entry, progress);
         var count = await Task.Run(() => _filters.Unpack(pack, entry.Version));
         File.Delete(pack);
         _filterUpdate = entry;
-        Log($"Đã tải bộ filter v{entry.Version}: {count} file.");
+        Log(Loc.TF("Đã tải bộ filter v{0}: {1} file.", entry.Version, count));
         if (_filters.HasReShade && !GamePaths.IsGameRunning())
-            Log($"Đã chép {await Task.Run(_filters.Sync)} file filter vào game.");
+            Log(Loc.TF("Đã chép {0} file filter vào game.", await Task.Run(_filters.Sync)));
         ShowFilters();
     });
 }

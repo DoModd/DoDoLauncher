@@ -1,4 +1,4 @@
-namespace DoDoLauncher.Core;
+﻿namespace DoDoLauncher.Core;
 
 /// <summary>A hotkey stored in ReShade.ini. <paramref name="Single"/> keys take no Ctrl/Shift/Alt.</summary>
 public sealed record GameHotkey(string Group, string Label, string Section, string Key, bool Single, string Default)
@@ -15,30 +15,30 @@ public sealed record GameHotkey(string Group, string Label, string Section, stri
     public string Format(int vk, bool ctrl, bool shift, bool alt)
     {
         if (!Single) return $"{vk},{(ctrl ? 1 : 0)},{(shift ? 1 : 0)},{(alt ? 1 : 0)}";
-        if (ctrl || shift || alt) throw new InvalidOperationException($"{Label} chỉ nhận một phím đơn, không kèm Ctrl/Shift/Alt.");
+        if (ctrl || shift || alt) throw new InvalidOperationException(Loc.TF("{0} chỉ nhận một phím đơn, không kèm Ctrl/Shift/Alt.", Label));
         return vk.ToString();
     }
 }
 
 public static class Hotkeys
 {
-    const string ReShade = "ReShade và filter";
-    const string Frame = "DLSS5, frame gen và FPS";
+    static string ReShade => Loc.T("ReShade và filter");
+    static string Frame => Loc.T("DLSS5, frame gen và FPS");
     const string Dlss = Graphics.DlssSection;
 
     // Defaults are the ones Silver Palace Toolbox writes.
     public static readonly GameHotkey[] All =
     [
-        new(ReShade, "Mở bảng ReShade", "INPUT", "KeyOverlay", false, "36,0,0,0"),
-        new(ReShade, "Filter kế tiếp", "INPUT", "KeyNextPreset", false, "221,1,0,0"),
-        new(ReShade, "Filter trước", "INPUT", "KeyPreviousPreset", false, "219,1,0,0"),
-        new(ReShade, "Bật/tắt toàn bộ hiệu ứng", "INPUT", "KeyEffects", false, "0,0,0,0"),
-        new(ReShade, "Chụp ảnh", "INPUT", "KeyScreenshot", false, "44,0,0,0"),
-        new(ReShade, "Nạp lại shader", "INPUT", "KeyReload", false, "0,0,0,0"),
-        new(Frame, "Bật/tắt DLSS5 (NR)", Dlss, "NRToggleKey", true, "117"),
-        new(Frame, "Bật/tắt frame gen", Dlss, "NRFrameGenKey", true, "0"),
-        new(Frame, "Mở menu ReShade của NR", Dlss, "NRReShadeMenuKey", true, "0"),
-        new(Frame, "Hiện/ẩn bảng FPS", "FGStats", "OsdKey", false, "121,1,0,0"),
-        new(Frame, "Mở menu bảng FPS", "FGStats", "MenuKey", false, "122,1,0,0"),
+        new(ReShade, Loc.T("Mở bảng ReShade"), "INPUT", "KeyOverlay", false, "36,0,0,0"),
+        new(ReShade, Loc.T("Filter kế tiếp"), "INPUT", "KeyNextPreset", false, "221,1,0,0"),
+        new(ReShade, Loc.T("Filter trước"), "INPUT", "KeyPreviousPreset", false, "219,1,0,0"),
+        new(ReShade, Loc.T("Bật/tắt toàn bộ hiệu ứng"), "INPUT", "KeyEffects", false, "0,0,0,0"),
+        new(ReShade, Loc.T("Chụp ảnh"), "INPUT", "KeyScreenshot", false, "44,0,0,0"),
+        new(ReShade, Loc.T("Nạp lại shader"), "INPUT", "KeyReload", false, "0,0,0,0"),
+        new(Frame, Loc.T("Bật/tắt DLSS5 (NR)"), Dlss, "NRToggleKey", true, "117"),
+        new(Frame, Loc.T("Bật/tắt frame gen"), Dlss, "NRFrameGenKey", true, "0"),
+        new(Frame, Loc.T("Mở menu ReShade của NR"), Dlss, "NRReShadeMenuKey", true, "0"),
+        new(Frame, Loc.T("Hiện/ẩn bảng FPS"), "FGStats", "OsdKey", false, "121,1,0,0"),
+        new(Frame, Loc.T("Mở menu bảng FPS"), "FGStats", "MenuKey", false, "122,1,0,0"),
     ];
 }

@@ -38,25 +38,31 @@ public partial class MainWindow
     int _browseRequest;
     static readonly (string Label, string Key)[] OnlineSorts =
     [
-        ("Mới cập nhật", "Generic_LatestUpdated"), ("Mới đăng", "Generic_Newest"), ("Nhiều tim", "Generic_MostLiked"),
-        ("Xem nhiều", "Generic_MostViewed"), ("Tải nhiều", "Generic_MostDownloaded"),
+        (Loc.T("Mới cập nhật"), "Generic_LatestUpdated"), (Loc.T("Mới đăng"), "Generic_Newest"), (Loc.T("Nhiều tim"), "Generic_MostLiked"),
+        (Loc.T("Xem nhiều"), "Generic_MostViewed"), (Loc.T("Tải nhiều"), "Generic_MostDownloaded"),
     ];
     bool _initializing = true;
 
     void InitTabs()
     {
-        SortBox.ItemsSource = new[] { "Theo nhân vật", "Theo tên", "Theo thư mục" };
+        SortBox.ItemsSource = new[] { Loc.T("Theo nhân vật"), Loc.T("Theo tên"), Loc.T("Theo thư mục") };
         SortBox.SelectedIndex = 0;
         OnlineSort.ItemsSource = OnlineSorts.Select(s => s.Label).ToList();
         OnlineSort.SelectedIndex = 0;
-        OnlineCategory.ItemsSource = new[] { "Tất cả nhân vật" }.Concat(ModLibrary.Characters).ToList();
+        OnlineCategory.ItemsSource = new[] { Loc.T("Tất cả nhân vật") }.Concat(ModLibrary.Characters).ToList();
         OnlineCategory.SelectedIndex = 0;
         HideRated.IsChecked = !_settings.ShowRated;
-        EngineBox.ItemsSource = new[] { "Intel XeSS (mọi RTX)", "NVIDIA DLSS (RTX 40+)" };
+        EngineBox.ItemsSource = new[] { Loc.T("Intel XeSS (mọi RTX)"), "NVIDIA DLSS (RTX 40+)" };
         MultiplierBox.ItemsSource = new[] { 2, 3, 4, 5, 6 };
         LoaderBox.ItemsSource = Loader.Wrappers;
         LoaderBox.SelectedItem = _settings.LoaderDll;
         ViAutoBox.IsChecked = _settings.ViAutoUpdate;
+        LanguageBox.ItemsSource = new[]
+        {
+            Loc.TF("Tự động (Windows: {0})", System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName),
+            "Tiếng Việt", "English"
+        };
+        LanguageBox.SelectedIndex = _settings.Language switch { "vi" => 1, "en" => 2, _ => 0 };
         _initializing = false;
     }
 
@@ -83,18 +89,19 @@ public partial class MainWindow
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => Guard(() =>
         {
             if (Tabs.SelectedItem != tab) return;
-            switch (tab.Header as string)
+            switch (Tabs.SelectedIndex)
             {
-                case "DLSS5 và Frame Gen": ShowGraphics(); break;
-                case "GameBanana": if (OnlineList.ItemsSource is null) { _ = BrowseAsync(); _ = ShowTopAsync(); } break;
-                case "Filter ReShade": ShowFilters(); break;
-                case "Module và Lua": ShowPlugins(); break;
-                case "Addon": ShowAddons(); _ = CheckAddonsAsync(); break;
-                case "Ảnh chụp": ShowShots(); break;
-                case "Việt hóa": ShowViTool(); break;
-                case "Cài đặt": ShowHotkeys(); ShowResources(); ShowModFolder(); break;
+                case 3: ShowGraphics(); break;
+                case 1: if (OnlineList.ItemsSource is null) { _ = BrowseAsync(); _ = ShowTopAsync(); } break;
+                case 4: ShowFilters(); break;
+                case 6: ShowPlugins(); break;
+                case 2: ShowAddons(); _ = CheckAddonsAsync(); break;
+                case 7: ShowShots(); break;
+                case 5: ShowViTool(); break;
+                case 9: ShowHotkeys(); ShowResources(); ShowModFolder(); break;
             }
         }));
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => Loc.Apply(this));
     }
 
     // Mods
@@ -136,14 +143,14 @@ public partial class MainWindow
             if (NoteBox.Text.Trim().Length == 0) _settings.Notes.Remove(mod.Id);
             else _settings.Notes[mod.Id] = NoteBox.Text.Trim();
             SaveSettings();
-            Log("Đã lưu ghi chú.");
+            Log(Loc.T("Đã lưu ghi chú."));
         });
     }
 
     void OnInstallAddon(object sender, RoutedEventArgs e)
     {
         if (AddonBox.SelectedItem is string addon)
-            Change(() => Log("Đã cài addon vào " + _library.Install(Path.Combine(_app.Addons, addon), addon)));
+            Change(() => Log(Loc.T("Đã cài addon vào ") + _library.Install(Path.Combine(_app.Addons, addon), addon)));
     }
 
     // GameBanana
@@ -153,7 +160,7 @@ public partial class MainWindow
         var request = ++_browseRequest;
         try
         {
-            PageText.Text = "Đang tải...";
+            PageText.Text = Loc.T("Đang tải...");
             MoreButton.IsEnabled = false;
             var category = OnlineCategory.SelectedIndex > 0 ? GameBanana.Categories[(string)OnlineCategory.SelectedItem] : (int?)null;
             var search = OnlineSearch.Text.Trim();
@@ -174,7 +181,7 @@ public partial class MainWindow
         catch (Exception e)
         {
             PageText.Text = "";
-            Log("LỖI GameBanana: " + e.Message);
+            Log(Loc.T("LỖI GameBanana: ") + e.Message);
         }
         finally { MoreButton.IsEnabled = true; }
     }
@@ -192,7 +199,7 @@ public partial class MainWindow
             var dated = await Task.WhenAll(best.Select(GameBanana.WithDates));
             if (ReferenceEquals(TopList.ItemsSource, best)) TopList.ItemsSource = dated;
         }
-        catch (Exception e) { Log("LỖI GameBanana: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("LỖI GameBanana: ") + e.Message); }
     }
 
     async void OnBrowse(object sender, RoutedEventArgs e) { _page = 1; await BrowseAsync(); }
@@ -248,7 +255,7 @@ public partial class MainWindow
         Gallery.ItemsSource = null;
         GalleryCount.Text = "";
         OnlineImage.Source = null;
-        ImageStatus.Text = "Đang tải ảnh...";
+        ImageStatus.Text = Loc.T("Đang tải ảnh...");
         if (OnlineDetail.Visibility != Visibility.Visible)
         {
             OnlineDetail.Visibility = Visibility.Visible;
@@ -266,7 +273,7 @@ public partial class MainWindow
     {
         FileList.ItemsSource = null;
         FileList.Visibility = Visibility.Collapsed;
-        FileText.Text = "Đang tải danh sách file...";
+        FileText.Text = Loc.T("Đang tải danh sách file...");
         DownloadButton.IsEnabled = false;
         RetryButton.Visibility = Visibility.Collapsed;
         try
@@ -275,11 +282,11 @@ public partial class MainWindow
             if (!ReferenceEquals(_onlineMod, mod)) return;
             OnlineWhen.Text = OnlineMod.Ago(page.Added, page.Updated, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
             ShowGallery(page.Images);
-            if (page.Images.Count == 0) ImageStatus.Text = "Mod không có ảnh.";
+            if (page.Images.Count == 0) ImageStatus.Text = Loc.T("Mod không có ảnh.");
             FileText.Text = page.Files.Count > 0 ? ""
-                : "Mod này hiện không có file nào tải được trên GameBanana"
-                    + (page.Archived > 0 ? $" (tác giả đã lưu trữ {page.Archived} file cũ)" : "")
-                    + ". Bấm 'Mở trang mod' để xem tác giả để ở đâu.";
+                : Loc.T("Mod này hiện không có file nào tải được trên GameBanana")
+                    + (page.Archived > 0 ? Loc.TF(" (tác giả đã lưu trữ {0} file cũ)", page.Archived) : "")
+                    + Loc.T(". Bấm 'Mở trang mod' để xem tác giả để ở đâu.");
             FileList.ItemsSource = page.Files;
             FileList.Visibility = page.Files.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             FileList.SelectedIndex = page.Files.Count == 1 ? 0 : -1;
@@ -289,9 +296,9 @@ public partial class MainWindow
         {
             if (!ReferenceEquals(_onlineMod, mod)) return;
             ImageStatus.Text = "";
-            FileText.Text = "Không tải được trang mod (mạng lỗi hoặc GameBanana bận).";
+            FileText.Text = Loc.T("Không tải được trang mod (mạng lỗi hoặc GameBanana bận).");
             RetryButton.Visibility = Visibility.Visible;
-            Log("LỖI GameBanana: " + error.Message);
+            Log(Loc.T("LỖI GameBanana: ") + error.Message);
         }
     }
     void OnFileSelected(object sender, SelectionChangedEventArgs e) =>
@@ -309,7 +316,7 @@ public partial class MainWindow
         if (_onlineMod is not { } mod) return;
         if (FileList.SelectedItem is not OnlineFile file)
         {
-            FileText.Text = "Chọn một file trong danh sách trước.";
+            FileText.Text = Loc.T("Chọn một file trong danh sách trước.");
             return;
         }
         var button = (Button)sender;
@@ -317,17 +324,17 @@ public partial class MainWindow
         string? download = null;
         try
         {
-            Log("Đang tải " + file.Name);
+            Log(Loc.T("Đang tải ") + file.Name);
             download = await GameBanana.Download(file);
             var existing = _library.Scan().FirstOrDefault(m => ReadSource(m)?.ModId == mod.Id);
-            if (existing is not null && MessageBox.Show(this, $"'{existing.Name}' đã cài từ mod này. Thay bằng file mới (bản cũ vào Thùng rác)?",
+            if (existing is not null && MessageBox.Show(this, Loc.TF("'{0}' đã cài từ mod này. Thay bằng file mới (bản cũ vào Thùng rác)?", existing.Name),
                     Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
 
             Change(() =>
             {
                 var name = GameBanana.SafeFolderName(mod.Name);
                 // Install under a temporary name first so a bad archive never costs the old copy.
-                var staged = _library.Install(download, existing is null ? name : name + " (mới)");
+                var staged = _library.Install(download, existing is null ? name : name + Loc.T(" (mới)"));
                 Files.WriteJson(Path.Combine(staged, GameBanana.SourceFile), new ModSourceInfo(mod.Id, file.Id, file.Added));
                 if (existing is not null && Directory.Exists(existing.Folder))
                 {
@@ -336,10 +343,10 @@ public partial class MainWindow
                     _library.Replace(existing, _library.Scan().First(m => m.Folder == staged));
                 }
                 if (existing is not null) ((OutdatedConverter)FindResource("Outdated")).Ids.Remove(existing.Id);
-                Log("Đã cài " + mod.Name);
+                Log(Loc.T("Đã cài ") + mod.Name);
             });
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
         finally
         {
             button.IsEnabled = true;
@@ -357,7 +364,7 @@ public partial class MainWindow
             var tracked = _mods.Select(m => (Mod: m, Source: ReadSource(m))).Where(x => x.Source is not null).ToList();
             if (tracked.Count == 0)
             {
-                Log("Chưa có mod nào cài qua tab GameBanana của DoDoLauncher nên không biết bản gốc để so.");
+                Log(Loc.T("Chưa có mod nào cài qua tab GameBanana của DoDoLauncher nên không biết bản gốc để so."));
                 return;
             }
             var outdated = 0;
@@ -368,15 +375,15 @@ public partial class MainWindow
                 var files = await GameBanana.GetFiles(source!.ModId);
                 if (files.Any(f => f.Added > source.Added))
                 {
-                    Log($"CÓ BẢN MỚI: {mod.Name}  https://gamebanana.com/mods/{source.ModId}");
+                    Log(Loc.TF("CÓ BẢN MỚI: {0}  https://gamebanana.com/mods/{1}", mod.Name, source.ModId));
                     outdated++;
                     marks.Ids.Add(mod.Id);
                 }
             }
             ModList.Items.Refresh();
-            Log($"Đã kiểm tra {tracked.Count} mod, {outdated} mod có bản mới.");
+            Log(Loc.TF("Đã kiểm tra {0} mod, {1} mod có bản mới.", tracked.Count, outdated));
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
     }
 
     // DLSS5, frame gen
@@ -387,7 +394,7 @@ public partial class MainWindow
     static string DescribeHotkey(string? value)
     {
         var p = (value ?? "").Split(',');
-        if (p.Length < 4 || !int.TryParse(p[0], out var vk) || vk == 0) return "(không)";
+        if (p.Length < 4 || !int.TryParse(p[0], out var vk) || vk == 0) return Loc.T("(không)");
         return (p[1] == "1" ? "Ctrl+" : "") + (p[2] == "1" ? "Shift+" : "") + (p[3] == "1" ? "Alt+" : "") + KeyInterop.KeyFromVirtualKey(vk) switch
         {
             Key.OemOpenBrackets => "[",
@@ -446,7 +453,7 @@ public partial class MainWindow
         var unsupported = options.FrameGen && options.NvidiaEngine && generation is > 0 and < 40;
         FrameGenWarningBox.Visibility = unsupported ? Visibility.Visible : Visibility.Collapsed;
         FrameGenWarning.Text = unsupported
-            ? $"⚠ Frame gen đang đặt engine NVIDIA DLSS, card RTX {generation} không chạy được. Chọn Intel XeSS rồi bấm 'Ghi vào game'."
+            ? Loc.TF("⚠ Frame gen đang đặt engine NVIDIA DLSS, card RTX {0} không chạy được. Chọn Intel XeSS rồi bấm 'Ghi vào game'.", generation)
             : "";
         _graphicsLoaded = true;
     }
@@ -468,11 +475,11 @@ public partial class MainWindow
 
     void OnApplyGraphics(object sender, RoutedEventArgs e) => ChangeGraphics(() =>
     {
-        if (!_graphicsLoaded) throw new InvalidOperationException("Chưa đọc được cấu hình từ game. Cài DLSS5 rồi bấm nạp lại trước khi ghi.");
+        if (!_graphicsLoaded) throw new InvalidOperationException(Loc.T("Chưa đọc được cấu hình từ game. Cài DLSS5 rồi bấm nạp lại trước khi ghi."));
         var nvidia = EngineBox.SelectedIndex == 1;
         var generation = Dlss5.GpuNames().Select(Dlss5.Generation).DefaultIfEmpty(0).Max();
         if (FrameGenBox.IsChecked == true && nvidia && generation < 40)
-            throw new InvalidOperationException("NVIDIA DLSS frame gen cần RTX 40 trở lên. Chọn Intel XeSS.");
+            throw new InvalidOperationException(Loc.T("NVIDIA DLSS frame gen cần RTX 40 trở lên. Chọn Intel XeSS."));
         var values = Graphics.FrameGenValues(new FrameGenOptions(NrBox.IsChecked == true, FrameGenBox.IsChecked == true,
             nvidia, MultiplierBox.SelectedItem is int m ? m : 2));
         values[(Graphics.DlssSection, "NRFrameGenVSync")] = VSyncBox.IsChecked == true ? "1" : "0";
@@ -481,28 +488,28 @@ public partial class MainWindow
         for (var i = 0; i < HotkeyNames.Length; i++)
             if (HotkeyBoxes[i].Tag is string key) values[("INPUT", HotkeyNames[i])] = key;
         _graphics.Apply(values);
-    }, "Đã ghi cấu hình DLSS5.");
+    }, Loc.T("Đã ghi cấu hình DLSS5."));
 
     void OnApplyKeys(object sender, RoutedEventArgs e)
     {
         KeyGrid.CommitEdit(DataGridEditingUnit.Row, true);
         var edited = _iniRows.Where(r => r.Value != r.Original)
             .ToDictionary(r => (Graphics.DlssSection, r.Key), r => r.Value);
-        if (edited.Count > 0) ChangeGraphics(() => _graphics.Apply(edited), $"Đã ghi {edited.Count} khoá.");
+        if (edited.Count > 0) ChangeGraphics(() => _graphics.Apply(edited), Loc.TF("Đã ghi {0} khoá.", edited.Count));
     }
 
     void OnApplyLook(object sender, RoutedEventArgs e) =>
-        ChangeGraphics(() => _graphics.ApplyLook(LookBox.Text.Trim()), "Đã áp dụng preset.");
+        ChangeGraphics(() => _graphics.ApplyLook(LookBox.Text.Trim()), Loc.T("Đã áp dụng preset."));
 
     void OnSaveLook(object sender, RoutedEventArgs e) => Guard(() =>
     {
         var name = LookBox.Text.Trim();
-        if (name.Length == 0) throw new InvalidOperationException("Gõ tên preset trước.");
+        if (name.Length == 0) throw new InvalidOperationException(Loc.T("Gõ tên preset trước."));
         if (File.Exists(Path.Combine(_graphics.LookDir, name + ".ini"))
-            && MessageBox.Show(this, $"Ghi đè preset '{name}'?", Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            && MessageBox.Show(this, Loc.TF("Ghi đè preset '{0}'?", name), Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         _graphics.SaveLook(name);
         LookBox.ItemsSource = _graphics.LookPresets();
-        Log("Đã lưu preset " + name);
+        Log(Loc.T("Đã lưu preset ") + name);
     });
 
     // Modules and Lua
@@ -540,7 +547,7 @@ public partial class MainWindow
     {
         var dialog = new OpenFileDialog { Filter = "Mod Lua|*.zip" };
         if (dialog.ShowDialog() == true)
-            Change(() => { Log("Đã cài mod Lua " + _lua.Install(dialog.FileName)); ShowPlugins(); });
+            Change(() => { Log(Loc.T("Đã cài mod Lua ") + _lua.Install(dialog.FileName)); ShowPlugins(); });
     }
 
     void OnOpenLua(object sender, RoutedEventArgs e)
@@ -568,7 +575,7 @@ public partial class MainWindow
                 File.Copy(setting.File, Path.Combine(folder, $"{DateTime.Now:yyyyMMdd-HHmmss-fff}-{Path.GetFileName(setting.File)}"));
             }
             setting.Write(name);
-            Log($"{setting.Label}: đã đổi sang phím {name}.");
+            Log(Loc.TF("{0}: đã đổi sang phím {1}.", setting.Label, name));
         });
         ShowPlugins();
         ShowHotkeys();
@@ -642,11 +649,47 @@ public partial class MainWindow
         if (_initializing || LoaderBox.SelectedItem is not string dll) return;
         Guard(() =>
         {
-            if (GamePaths.IsGameRunning()) throw new InvalidOperationException("Đang chạy game.");
+            if (GamePaths.IsGameRunning()) throw new InvalidOperationException(Loc.T("Đang chạy game."));
             _loader.Remove();
             _settings.LoaderDll = dll;
             SaveSettings();
             _loader = new Loader(_game, _app, dll);
+        });
+    }
+
+    void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_initializing) return;
+        Guard(() =>
+        {
+            var choice = LanguageBox.SelectedIndex switch { 1 => "vi", 2 => "en", _ => "auto" };
+            _settings.Language = choice;
+            SaveSettings();
+            Loc.Set(choice);
+            var sort = SortBox.SelectedIndex;
+            var onlineSort = OnlineSort.SelectedIndex;
+            var onlineCategory = OnlineCategory.SelectedIndex;
+            InitTabs();
+            _initializing = true;
+            try
+            {
+                if (sort >= 0 && sort < SortBox.Items.Count) SortBox.SelectedIndex = sort;
+                if (onlineSort >= 0 && onlineSort < OnlineSort.Items.Count) OnlineSort.SelectedIndex = onlineSort;
+                if (onlineCategory >= 0 && onlineCategory < OnlineCategory.Items.Count) OnlineCategory.SelectedIndex = onlineCategory;
+            }
+            finally { _initializing = false; }
+            switch (Tabs.SelectedIndex)
+            {
+                case 3: ShowGraphics(); break;
+                case 1: if (OnlineList.ItemsSource is null) { _ = BrowseAsync(); _ = ShowTopAsync(); } break;
+                case 4: ShowFilters(); break;
+                case 6: ShowPlugins(); break;
+                case 2: ShowAddons(); _ = CheckAddonsAsync(); break;
+                case 7: ShowShots(); break;
+                case 5: ShowViTool(); break;
+                case 9: ShowHotkeys(); ShowResources(); ShowModFolder(); break;
+            }
+            Loc.Apply(this);
         });
     }
 }

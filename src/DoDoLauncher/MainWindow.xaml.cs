@@ -21,7 +21,7 @@ public sealed record KeyRow(PanelKey? Setting, string Label, string Current, boo
 
 public partial class MainWindow : Window
 {
-    const string All = "Tất cả";
+    static string All => Loc.T("Tất cả");
 
     readonly string _localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     readonly string _roamingAppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
         _app = new AppPaths(Portable.DataRoot(Environment.ProcessPath, Path.Combine(_localAppData, "DoDoLauncher")));
         _settings = Files.ReadJson<Settings>(_app.SettingsFile) ?? new Settings();
+        Loc.Set(_settings.Language);
         if (!new GamePaths(_settings.GameRoot).IsValid && Portable.FindGame() is { } found) _settings.GameRoot = found;
         ImageCache.Folder = Path.Combine(_app.Data, "cache", "images");
         ImageCache.Trim(300L * 1024 * 1024);
@@ -73,6 +74,7 @@ public partial class MainWindow : Window
         }
         Guard(Refresh);
         PreviewKeyDown += OnLightKey;
+        Loaded += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, () => Loc.Apply(this));
         Loaded += async (_, _) =>
         {
             await PreloadAsync();
@@ -101,14 +103,14 @@ public partial class MainWindow : Window
     {
         LogBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
         LogBox.ScrollToEnd();
-        LogDot.Fill = (Brush)FindResource(message.StartsWith("LỖI") ? "Bad" : message.StartsWith("TRÙNG") ? "Warn" : "Good");
+        LogDot.Fill = (Brush)FindResource(message.StartsWith(Loc.T("LỖI")) ? "Bad" : message.StartsWith(Loc.T("TRÙNG")) ? "Warn" : "Good");
         LogLine.Text = message.Split('\n')[0].Trim();
     }
 
     void Guard(Action action)
     {
         try { action(); }
-        catch (Exception e) { Log("LỖI: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("LỖI: ") + e.Message); }
     }
 
     // Every operation that writes into the game folder goes through here.
@@ -117,13 +119,13 @@ public partial class MainWindow : Window
     {
         try
         {
-            if (!_game.IsValid) throw new DirectoryNotFoundException("Thư mục game không đúng, xem tab Cài đặt.");
+            if (!_game.IsValid) throw new DirectoryNotFoundException(Loc.T("Thư mục game không đúng, xem tab Cài đặt."));
             var running = GamePaths.IsGameRunning();
-            if (running && !live) throw new InvalidOperationException("Đang chạy game, thoát game trước.");
+            if (running && !live) throw new InvalidOperationException(Loc.T("Đang chạy game, thoát game trước."));
             // Saved even on failure: what did get renamed must stay recorded.
             try { action(); }
             finally { Files.WriteJson(_app.SettingsFile, _settings); }
-            if (running) Log("Đã đổi mod khi game đang chạy. Vào game bấm phím hot reload của loader để nạp lại (thử F10).");
+            if (running) Log(Loc.T("Đã đổi mod khi game đang chạy. Vào game bấm phím hot reload của loader để nạp lại (thử F10)."));
         }
         finally { Refresh(); }
     });
@@ -132,7 +134,7 @@ public partial class MainWindow : Window
     {
         if (!_game.IsValid)
         {
-            Log("Không thấy game ở " + _game.Root);
+            Log(Loc.T("Không thấy game ở ") + _game.Root);
             return;
         }
 
@@ -153,7 +155,7 @@ public partial class MainWindow : Window
                 Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => FindScroll(ModList)?.ScrollToVerticalOffset(offset));
 
             var enabled = _mods.Count(m => m.Enabled);
-            Tabs.Tag = $"{enabled} / {_mods.Count} mod đang bật";
+            Tabs.Tag = Loc.TF("{0} / {1} mod đang bật", enabled, _mods.Count);
             HeroTotal.Text = _mods.Count.ToString();
             HeroEnabled.Text = enabled.ToString();
             PlayCount.Text = $"Silver Palace · {enabled} mod";
@@ -193,14 +195,14 @@ public partial class MainWindow : Window
             var keys = PanelKeys.For(report, _game.Root);
             var key = keys.Count > 0 ? keys[0].Read() : report.HasPanel ? PanelKeys.FromReadme(mod.Folder).FirstOrDefault() : null;
             marks[mod.Id] = new ModMarks(
-                report.Problems.Count > 0 ? "lỗi file" : null,
-                _overlaps.ContainsKey(mod.Id) ? "đè nhau" : _copies.ContainsKey(mod.Id) || report.Repeated ? "bản sao" : null,
-                keys.Count > 0 || report.HasPanel ? (key is null ? "⌨ bảng" : "⌨ " + key) : null);
+                report.Problems.Count > 0 ? Loc.T("lỗi file") : null,
+                _overlaps.ContainsKey(mod.Id) ? Loc.T("đè nhau") : _copies.ContainsKey(mod.Id) || report.Repeated ? Loc.T("bản sao") : null,
+                keys.Count > 0 || report.HasPanel ? (key is null ? Loc.T("⌨ bảng") : "⌨ " + key) : null);
         }
 
-        FilterDup.Content = $"Trùng {_mods.Count(IsDuplicate)}";
-        FilterBad.Content = $"Lỗi {_mods.Count(IsBroken)}";
-        FilterPanel.Content = $"Có bảng {_mods.Count(HasPanel)}";
+        FilterDup.Content = Loc.TF("Trùng {0}", _mods.Count(IsDuplicate));
+        FilterBad.Content = Loc.TF("Lỗi {0}", _mods.Count(IsBroken));
+        FilterPanel.Content = Loc.TF("Có bảng {0}", _mods.Count(HasPanel));
     }
 
     bool IsDuplicate(Mod mod) => _copies.ContainsKey(mod.Id) || _overlaps.ContainsKey(mod.Id) || _reports[mod.Id].Repeated;
@@ -213,12 +215,12 @@ public partial class MainWindow : Window
         if (mod is null || !_reports.TryGetValue(mod.Id, out var report)) return;
 
         static string Where(Mod m) => $"{m.Id} ({(m.Enabled ? "đang bật" : "đang tắt")})";
-        var lines = report.Problems.Select(p => "Lỗi: " + p).ToList();
+        var lines = report.Problems.Select(p => Loc.T("Lỗi: ") + p).ToList();
         if (_copies.TryGetValue(mod.Id, out var copies))
-            lines.Add("Bản sao giống hệt của: " + string.Join("; ", copies.Select(Where)));
-        if (report.Repeated) lines.Add("Trong thư mục mod này có hai bộ file giống hệt nhau, chỉ cần một.");
+            lines.Add(Loc.T("Bản sao giống hệt của: ") + string.Join("; ", copies.Select(Where)));
+        if (report.Repeated) lines.Add(Loc.T("Trong thư mục mod này có hai bộ file giống hệt nhau, chỉ cần một."));
         if (_overlaps.TryGetValue(mod.Id, out var overlaps))
-            lines.AddRange(overlaps.Select(o => $"Sửa chung {o.Files} file với {o.Other.Name}, chỉ một bên có tác dụng."));
+            lines.AddRange(overlaps.Select(o => Loc.TF("Sửa chung {0} file với {1}, chỉ một bên có tác dụng.", o.Files, o.Other.Name)));
         DetailProblemText.Text = string.Join("\n", lines);
         DetailProblems.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -228,19 +230,19 @@ public partial class MainWindow : Window
         DetailKeyList.ItemsSource = keys.Select(Row).ToList();
         if (keys.Count > 0)
         {
-            DetailKeyNote.Text = "Thoát game trước khi đổi phím. Bản cũ được sao lưu.";
+            DetailKeyNote.Text = Loc.T("Thoát game trước khi đổi phím. Bản cũ được sao lưu.");
             return;
         }
         var readme = PanelKeys.FromReadme(mod.Folder);
-        DetailKeyNote.Text = (readme.Count > 0 ? $"Phím theo README của mod: {string.Join(", ", readme)}. " : "Mod không ghi phím nào trong README. ")
-            + "Phím nằm trong blueprint đã đóng gói nên launcher không đổi được; nếu bảng trong game có mục đổi phím thì đổi ở đó.";
+        DetailKeyNote.Text = (readme.Count > 0 ? Loc.TF("Phím theo README của mod: {0}. ", string.Join(", ", readme)) : Loc.T("Mod không ghi phím nào trong README. "))
+            + Loc.T("Phím nằm trong blueprint đã đóng gói nên launcher không đổi được; nếu bảng trong game có mục đổi phím thì đổi ở đó.");
     }
 
     static KeyRow Row(PanelKey key)
     {
         var current = key.Read();
-        var hint = !key.CanWrite ? "Chưa có file cấu hình. Vào game một lần để mod tạo file."
-            : !File.Exists(key.File) ? "Đang dùng phím mặc định của mod." : "";
+        var hint = !key.CanWrite ? Loc.T("Chưa có file cấu hình. Vào game một lần để mod tạo file.")
+            : !File.Exists(key.File) ? Loc.T("Đang dùng phím mặc định của mod.") : "";
         return new KeyRow(key, key.Label, current ?? "?", key.CanWrite, hint);
     }
 
@@ -248,17 +250,17 @@ public partial class MainWindow : Window
     {
         var lines = _overlaps.SelectMany(pair => pair.Value
                 .Where(o => string.CompareOrdinal(pair.Key, o.Other.Id) < 0)
-                .Select(o => $"{_mods.First(m => m.Id == pair.Key).Name} và {o.Other.Name} sửa chung {o.Files} file"))
+                .Select(o => Loc.TF("{0} và {1} sửa chung {2} file", _mods.First(m => m.Id == pair.Key).Name, o.Other.Name, o.Files)))
             .ToList();
         if (!_settings.OneModPerCharacter)
             lines.AddRange(_mods.Where(m => m.Enabled && m.Character != ModLibrary.Unsorted)
                 .GroupBy(m => m.Character).Where(g => g.Count() > 1)
-                .Select(g => $"{g.Key} đang bật {g.Count()} mod cùng lúc"));
+                .Select(g => Loc.TF("{0} đang bật {1} mod cùng lúc", g.Key, g.Count())));
         ConflictBox.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ConflictText.Text = "Xung đột mod: " + string.Join("; ", lines.Take(2)) + (lines.Count > 2 ? $"; và {lines.Count - 2} mục nữa (xem bộ lọc Trùng)" : "");
+        ConflictText.Text = Loc.T("Xung đột mod: ") + string.Join("; ", lines.Take(2)) + (lines.Count > 2 ? Loc.TF("; và {0} mục nữa (xem bộ lọc Trùng)", lines.Count - 2) : "");
 
-        var broken = _mods.Where(IsBroken).Select(m => $"LỖI mod {m.Name}: {string.Join(", ", _reports[m.Id].Problems)}");
-        var message = string.Join(Environment.NewLine, broken.Concat(lines.Select(l => "TRÙNG: " + l)));
+        var broken = _mods.Where(IsBroken).Select(m => Loc.TF("LỖI mod {0}: {1}", m.Name, string.Join(", ", _reports[m.Id].Problems)));
+        var message = string.Join(Environment.NewLine, broken.Concat(lines.Select(l => Loc.T("TRÙNG: ") + l)));
         if (message.Length > 0 && message != _shownConflicts) Log(message);
         _shownConflicts = message;
     }
@@ -266,7 +268,7 @@ public partial class MainWindow : Window
     {
         static string Count(IReadOnlyCollection<Mod> mods) => $"{mods.Count(m => m.Enabled)}/{mods.Count}";
         var text = CharacterSearch.Text.Trim();
-        var entries = new List<CharacterEntry> { new(null, "Tất cả mod", null, Count(_mods)) };
+        var entries = new List<CharacterEntry> { new(null, Loc.T("Tất cả mod"), null, Count(_mods)) };
         foreach (var name in ModLibrary.Characters.Append(ModLibrary.Unsorted))
         {
             var own = _mods.Where(m => m.Character == name).ToList();
@@ -357,7 +359,7 @@ public partial class MainWindow : Window
         if (SortBox.SelectedIndex != 1 && !copiesTogether)
             view.GroupDescriptions.Add(new PropertyGroupDescription(SortBox.SelectedIndex == 2 ? nameof(Mod.Source) : nameof(Mod.Character)));
         ModList.ItemsSource = view;
-        HeroCharacter.Text = $"{_character ?? "Tất cả nhân vật"} · {view.Count} mod đang hiện";
+        HeroCharacter.Text = Loc.TF("{0} · {1} mod đang hiện", _character ?? Loc.T("Tất cả nhân vật"), view.Count);
     }
 
     void ChangeView(Action action)
@@ -413,7 +415,7 @@ public partial class MainWindow : Window
     void OnUnloadAll(object sender, RoutedEventArgs e)
     {
         var count = _mods.Count(m => m.Enabled);
-        if (count == 0 || MessageBox.Show(this, $"Tắt cả {count} mod đang bật?", Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (count == 0 || MessageBox.Show(this, Loc.TF("Tắt cả {0} mod đang bật?", count), Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         Change(() =>
         {
             foreach (var mod in _library.Scan().Where(m => m.Enabled)) _library.SetEnabled(mod, false);
@@ -423,12 +425,12 @@ public partial class MainWindow : Window
     {
         var gpu = Dlss5.ThisPc();
         GpuText.Text = $"Card: {string.Join(", ", Dlss5.GpuNames())}  →  " +
-            (gpu == GpuClass.Unsupported ? "không hỗ trợ DLSS5" : gpu.ToString());
+            (gpu == GpuClass.Unsupported ? Loc.T("không hỗ trợ DLSS5") : gpu.ToString());
         var pack = gpu == GpuClass.Unsupported ? null : _dlss.Load(gpu);
         Dlss5Dot.Fill = (Brush)FindResource(_dlss.IsInstalled ? "Good" : "Muted");
         Dlss5Text.Text =
-            (pack is null ? "Launcher chưa lưu gói nào cho card này. " : $"Đã lưu gói {gpu}: {pack.Files.Count} file. ") +
-            (_dlss.IsInstalled ? "DLSS5 đang được launcher quản lý." : "Launcher chưa cài DLSS5 vào game.");
+            (pack is null ? Loc.T("Launcher chưa lưu gói nào cho card này. ") : Loc.TF("Đã lưu gói {0}: {1} file. ", gpu, pack.Files.Count)) +
+            (_dlss.IsInstalled ? Loc.T("DLSS5 đang được launcher quản lý.") : Loc.T("Launcher chưa cài DLSS5 vào game."));
     }
 
     void OnCharacterSelected(object sender, SelectionChangedEventArgs e)
@@ -479,7 +481,7 @@ public partial class MainWindow : Window
     void InstallAll(IReadOnlyCollection<string> paths)
     {
         foreach (var path in ModLibrary.CollapseSiblings(paths))
-            Change(() => Log("Đã cài vào " + _library.Install(path)));
+            Change(() => Log(Loc.T("Đã cài vào ") + _library.Install(path)));
     }
 
     void OnOnePerCharacter(object sender, RoutedEventArgs e) => Guard(() =>
@@ -492,11 +494,11 @@ public partial class MainWindow : Window
     void OnSavePreset(object sender, RoutedEventArgs e) => Guard(() =>
     {
         var name = PresetBox.Text.Trim();
-        if (name.Length == 0) throw new InvalidOperationException("Gõ tên preset vào ô trước.");
+        if (name.Length == 0) throw new InvalidOperationException(Loc.T("Gõ tên preset vào ô trước."));
         _settings.Presets[name] = _mods.Where(m => m.Enabled).Select(m => m.Id).ToList();
         Files.WriteJson(_app.SettingsFile, _settings);
         PresetBox.ItemsSource = _settings.Presets.Keys.ToList();
-        Log($"Đã lưu preset '{name}'.");
+        Log(Loc.TF("Đã lưu preset '{0}'.", name));
     });
 
     void OnApplyPreset(object sender, RoutedEventArgs e)
@@ -526,12 +528,12 @@ public partial class MainWindow : Window
     void OnDelete(object sender, RoutedEventArgs e)
     {
         if (ModList.SelectedItem is not Mod mod) return;
-        if (MessageBox.Show(this, $"Chuyển '{mod.Name}' vào Thùng rác?", Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (MessageBox.Show(this, Loc.TF("Chuyển '{0}' vào Thùng rác?", mod.Name), Title, MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
         Change(() => Recycle(mod));
     }
 
     void OnCapture(object sender, RoutedEventArgs e) =>
-        Change(() => Log($"Đã lưu {_dlss.Capture(Dlss5.ThisPc())} file DLSS5 vào launcher."));
+        Change(() => Log(Loc.TF("Đã lưu {0} file DLSS5 vào launcher.", _dlss.Capture(Dlss5.ThisPc()))));
 
     // The graphics page is reread afterwards, since these add or remove the ini its controls come from.
     void OnInstallDlss(object sender, RoutedEventArgs e)
@@ -539,7 +541,7 @@ public partial class MainWindow : Window
         Change(() =>
         {
             _dlss.Install(Dlss5.ThisPc());
-            Log("Đã cài DLSS5.");
+            Log(Loc.T("Đã cài DLSS5."));
         });
         Guard(ShowGraphics);
     }
@@ -549,7 +551,7 @@ public partial class MainWindow : Window
         Change(() =>
         {
             var skipped = _dlss.Uninstall();
-            Log(skipped.Count == 0 ? "Đã gỡ DLSS5." : "Giữ lại vì đã bị thay đổi: " + string.Join(", ", skipped));
+            Log(skipped.Count == 0 ? Loc.T("Đã gỡ DLSS5.") : Loc.T("Giữ lại vì đã bị thay đổi: ") + string.Join(", ", skipped));
         });
         Guard(ShowGraphics);
     }
@@ -561,7 +563,7 @@ public partial class MainWindow : Window
         Guard(() =>
         {
             if (!new GamePaths(dialog.FolderName).IsValid)
-                throw new DirectoryNotFoundException("Thư mục này không có SilverPalaceClient.exe.");
+                throw new DirectoryNotFoundException(Loc.T("Thư mục này không có SilverPalaceClient.exe."));
             _loader.Remove();
             _settings.GameRoot = dialog.FolderName;
             Files.WriteJson(_app.SettingsFile, _settings);
@@ -582,8 +584,8 @@ public partial class MainWindow : Window
     void SetPlayWaiting(bool waiting)
     {
         PlayButton.IsEnabled = waiting;
-        PlayLabel.Text = waiting ? "Hủy chờ" : "Chơi";
-        PlayButton.ToolTip = waiting ? "Không vào game nữa: bỏ chờ và trả mod về như cũ" : null;
+        PlayLabel.Text = waiting ? Loc.T("Hủy chờ") : Loc.T("Chơi");
+        PlayButton.ToolTip = waiting ? Loc.T("Không vào game nữa: bỏ chờ và trả mod về như cũ") : null;
     }
 
     async void OnPlayClean(object sender, RoutedEventArgs e) => await Play(modded: false);
@@ -594,8 +596,8 @@ public partial class MainWindow : Window
         try
         {
             if (!_game.IsValid || GamePaths.IsGameRunning())
-                throw new InvalidOperationException("Sai thư mục game hoặc game đang chạy.");
-            var launcher = _game.LauncherExe ?? throw new FileNotFoundException("Không thấy Launcher.exe.");
+                throw new InvalidOperationException(Loc.T("Sai thư mục game hoặc game đang chạy."));
+            var launcher = _game.LauncherExe ?? throw new FileNotFoundException(Loc.T("Không thấy Launcher.exe."));
             _playing = true;
             PlayButton.IsEnabled = PlayCleanButton.IsEnabled = false;
 
@@ -612,10 +614,10 @@ public partial class MainWindow : Window
             else
             {
                 _loader.Remove();
-                Log($"Tạm tắt {_library.Bypass()} file pak.");
+                Log(Loc.TF("Tạm tắt {0} file pak.", _library.Bypass()));
             }
             Process.Start(new ProcessStartInfo(launcher) { WorkingDirectory = Path.GetDirectoryName(launcher), UseShellExecute = true });
-            Log("Đã mở launcher game, bấm Play trong đó. Đóng launcher game hoặc bấm Hủy chờ nếu không chơi nữa.");
+            Log(Loc.T("Đã mở launcher game, bấm Play trong đó. Đóng launcher game hoặc bấm Hủy chờ nếu không chơi nữa."));
 
             _playCancel = new CancellationTokenSource();
             GameWait outcome;
@@ -636,16 +638,16 @@ public partial class MainWindow : Window
             {
                 Log(outcome switch
                 {
-                    GameWait.Cancelled => "Đã hủy chờ game.",
-                    GameWait.LauncherClosed => "Launcher game đã đóng, chưa vào game. Đã bỏ chờ.",
-                    _ => "Không thấy game chạy sau 15 phút.",
+                    GameWait.Cancelled => Loc.T("Đã hủy chờ game."),
+                    GameWait.LauncherClosed => Loc.T("Launcher game đã đóng, chưa vào game. Đã bỏ chờ."),
+                    _ => Loc.T("Không thấy game chạy sau 15 phút."),
                 });
                 return;
             }
-            Log("Game đang chạy.");
+            Log(Loc.T("Game đang chạy."));
             await WaitFor(() => !GamePaths.IsGameRunning(), Timeout.InfiniteTimeSpan);
-            Log("Game đã thoát.");        }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+            Log(Loc.T("Game đã thoát."));        }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
         finally
         {
             if (_playing && !GamePaths.IsGameRunning())
@@ -653,7 +655,7 @@ public partial class MainWindow : Window
                 {
                     _loader.Remove();
                     var restored = _library.RestoreBypassed();
-                    if (restored > 0) Log($"Đã bật lại {restored} file pak.");
+                    if (restored > 0) Log(Loc.TF("Đã bật lại {0} file pak.", restored));
                     Refresh();
                 });
             _playing = false;
@@ -673,8 +675,8 @@ public partial class MainWindow : Window
 
     void OnRemoveLoader(object sender, RoutedEventArgs e) => Guard(() =>
     {
-        if (GamePaths.IsGameRunning()) throw new InvalidOperationException("Đang chạy game, thoát game trước.");
+        if (GamePaths.IsGameRunning()) throw new InvalidOperationException(Loc.T("Đang chạy game, thoát game trước."));
         _loader.Remove();
-        Log("Đã gỡ loader do launcher đặt.");
+        Log(Loc.T("Đã gỡ loader do launcher đặt."));
     });
 }

@@ -96,13 +96,13 @@ public static class MirrorDownload
                     using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
                     response.EnsureSuccessStatusCode();
                     if (response.StatusCode != HttpStatusCode.PartialContent || response.Content.Headers.ContentRange?.Length != size)
-                        throw new InvalidDataException("Máy chủ giữ file khác.");
+                        throw new InvalidDataException(Loc.T("Máy chủ giữ file khác."));
                     await using var source = await response.Content.ReadAsStreamAsync(limit.Token);
                     var have = 0;
                     while (have < data.Length && !piece.Done)
                     {
                         var read = await source.ReadAsync(data.AsMemory(have), limit.Token);
-                        if (read == 0) throw new IOException("Kết nối đóng sớm.");
+                        if (read == 0) throw new IOException(Loc.T("Kết nối đóng sớm."));
                         have += read;
                         limit.CancelAfter(Stall);
                         lock (pieces)
@@ -171,7 +171,7 @@ public static class MirrorDownload
                 continue;
             }
             if (pieces.All(p => p.Done)) return;
-            if (++rounds >= 3) throw new IOException("Không máy chủ nào tải trọn được file.");
+            if (++rounds >= 3) throw new IOException(Loc.T("Không máy chủ nào tải trọn được file."));
             idle = new Queue<Uri>(sources);
         }
     }

@@ -72,14 +72,14 @@ public sealed class Downloader(AppPaths app)
         await Verified(SevenZipSetup, "github.com", SevenZipSetupSha, setup);
         // Held open so the checked program cannot be swapped before it runs.
         using var held = new FileStream(stub, FileMode.Open, FileAccess.Read, FileShare.Read);
-        if (Files.Sha256(stub) != SevenZipStubSha) throw new InvalidDataException("7zr.exe đã bị đổi sau khi tải.");
+        if (Files.Sha256(stub) != SevenZipStubSha) throw new InvalidDataException(Loc.T("7zr.exe đã bị đổi sau khi tải."));
 
         var start = new ProcessStartInfo(stub) { UseShellExecute = false, CreateNoWindow = true };
         foreach (var argument in new[] { "x", setup, "-o" + work, "7z.exe", "7z.dll", "-y" }) start.ArgumentList.Add(argument);
         using var process = Process.Start(start)!;
         await process.WaitForExitAsync();
         held.Dispose();
-        if (process.ExitCode != 0) throw new IOException($"7zr báo lỗi {process.ExitCode}.");
+        if (process.ExitCode != 0) throw new IOException(Loc.TF("7zr báo lỗi {0}.", process.ExitCode));
 
         Directory.CreateDirectory(app.Tools);
         foreach (var name in new[] { "7z.exe", "7z.dll" })
@@ -138,7 +138,7 @@ public sealed class Downloader(AppPaths app)
     static async Task Verified(string url, string host, string sha256, string target, long size = 0, IProgress<double>? progress = null)
     {
         var uri = new Uri(url);
-        if (uri.Scheme != "https" || uri.Host != host) throw new InvalidDataException("Link tải lạ: " + url);
+        if (uri.Scheme != "https" || uri.Host != host) throw new InvalidDataException(Loc.T("Link tải lạ: ") + url);
         var expected = sha256.ToLowerInvariant();
         if (File.Exists(target) && Files.Sha256(target) == expected) return;
 
@@ -150,7 +150,7 @@ public sealed class Downloader(AppPaths app)
         if (await Task.Run(() => Files.Sha256(part)) != expected)
         {
             File.Delete(part);
-            throw new InvalidDataException($"{System.IO.Path.GetFileName(target)} tải về sai SHA-256.");
+            throw new InvalidDataException(Loc.TF("{0} tải về sai SHA-256.", System.IO.Path.GetFileName(target)));
         }
         File.Move(part, target, true);
     }

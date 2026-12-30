@@ -46,7 +46,7 @@ public static class Installer
                 using var stream = await response.Content.ReadAsStreamAsync();
                 var release = (Release?)new DataContractJsonSerializer(typeof(Release)).ReadObject(stream);
                 if (release is null || release.Size <= 0 || release.Sha256.Length != 64 || release.File.Length == 0)
-                    throw new InvalidDataException("release.json thiếu thông tin.");
+                    throw new InvalidDataException(Loc.T("release.json thiếu thông tin."));
                 return release;
             }
             catch (Exception e) when (attempt < 5 && !cancel.IsCancellationRequested
@@ -98,18 +98,18 @@ public static class Installer
             {
                 cancel.ThrowIfCancellationRequested();
                 if (Length() > furthest) (furthest, attempt) = (Length(), 0);
-                else if (attempt >= Attempts) throw new IOException("Mạng đứt quá nhiều lần: " + e.Message);
+                else if (attempt >= Attempts) throw new IOException(Loc.T("Mạng đứt quá nhiều lần: ") + e.Message);
                 await Task.Delay(500, cancel);
                 continue;
             }
             if (Length() > furthest) (furthest, attempt) = (Length(), 0);
-            else if (attempt >= Attempts) throw new IOException("Tải không trọn file sau nhiều lần thử.");
+            else if (attempt >= Attempts) throw new IOException(Loc.T("Tải không trọn file sau nhiều lần thử."));
         }
     }
 
     static void RequireSecure(Uri url)
     {
-        if (url.Scheme != "https" && !url.IsLoopback) throw new InvalidDataException("Chỉ tải qua HTTPS: " + url);
+        if (url.Scheme != "https" && !url.IsLoopback) throw new InvalidDataException(Loc.T("Chỉ tải qua HTTPS: ") + url);
     }
 
     public static string Sha256(string path)
@@ -134,13 +134,13 @@ public static class Installer
             if (name.StartsWith("DoDoLauncher\\", StringComparison.OrdinalIgnoreCase)) name = name.Substring("DoDoLauncher\\".Length);
             if (name.Length == 0 || name.EndsWith("\\")) continue;
             var target = Path.GetFullPath(folder + name);
-            if (!target.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Gói cài có đường dẫn lạ: " + entry.FullName);
+            if (!target.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Loc.T("Gói cài có đường dẫn lạ: ") + entry.FullName);
             var relative = target.Substring(folder.Length);
             if (IsUsers(relative)) continue;
             files.Add((entry, relative));
         }
         if (!files.Any(f => f.Relative.Equals(AppExe, StringComparison.OrdinalIgnoreCase)))
-            throw new InvalidDataException("Gói cài không có " + AppExe);
+            throw new InvalidDataException(Loc.T("Gói cài không có ") + AppExe);
 
         Directory.CreateDirectory(folder);
         var total = Math.Max(files.Sum(f => f.Entry.Length), 1);

@@ -19,7 +19,7 @@ public partial class MainWindow
         var current = SelfUpdate.Format(SelfUpdate.Current);
         if (SelfUpdate.ReleaseUrl.Length == 0)
         {
-            VersionText.Text = $"Bản {current}. Bản build này không có nơi để cập nhật.";
+            VersionText.Text = Loc.TF("Bản {0}. Bản build này không có nơi để cập nhật.", current);
             return;
         }
         WatchLauncherUpdates();
@@ -29,12 +29,12 @@ public partial class MainWindow
         {
             if (await FindLauncherUpdateAsync() is not { } release)
             {
-                if (asked) Log("DoDo launcher đang là bản mới nhất.");
+                if (asked) Log(Loc.T("DoDo launcher đang là bản mới nhất."));
                 return;
             }
             await InstallLauncherUpdateAsync(release);
         }
-        catch (Exception e) { Log("Không cập nhật được launcher: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("Không cập nhật được launcher: ") + e.Message); }
         finally { _updating = false; }
     }
 
@@ -55,7 +55,7 @@ public partial class MainWindow
     {
         if (_updating) return;
         try { await FindLauncherUpdateAsync(); }
-        catch (Exception e) { Log("Chưa kiểm tra được bản mới: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("Chưa kiểm tra được bản mới: ") + e.Message); }
     }
 
     async Task<LauncherRelease?> FindLauncherUpdateAsync()
@@ -63,14 +63,14 @@ public partial class MainWindow
         _updateChecked = DateTime.UtcNow;
         var release = await SelfUpdate.Check();
         var current = SelfUpdate.Format(SelfUpdate.Current);
-        VersionText.Text = release is null ? "Bản " + current : $"Bản {current} · có bản mới {SelfUpdate.Format(release.Version)}";
+        VersionText.Text = release is null ? Loc.T("Bản ") + current : Loc.TF("Bản {0} · có bản mới {1}", current, SelfUpdate.Format(release.Version));
         UpdateNotice.Visibility = release is null ? Visibility.Collapsed : Visibility.Visible;
         if (release is null) return null;
 
-        UpdateNoticeText.Text = $"Có bản mới {SelfUpdate.Format(release.Version)}";
+        UpdateNoticeText.Text = Loc.TF("Có bản mới {0}", SelfUpdate.Format(release.Version));
         if (_newRelease?.Version != release.Version)
         {
-            Log($"Có DoDo launcher bản mới {SelfUpdate.Format(release.Version)}.");
+            Log(Loc.TF("Có DoDo launcher bản mới {0}.", SelfUpdate.Format(release.Version)));
             if (!IsActive) FlashTaskbar();
         }
         return _newRelease = release;
@@ -78,10 +78,10 @@ public partial class MainWindow
 
     async Task InstallLauncherUpdateAsync(LauncherRelease release)
     {
-        if (!Confirm($"Có DoDo launcher bản {SelfUpdate.Format(release.Version)} (đang dùng {SelfUpdate.Format(SelfUpdate.Current)}). Cập nhật ngay?\n\nMod và cài đặt được giữ nguyên.")) return;
-        if (GamePaths.IsGameRunning()) throw new InvalidOperationException("Đang chạy game, thoát game rồi cập nhật.");
+        if (!Confirm(Loc.TF("Có DoDo launcher bản {0} (đang dùng {1}). Cập nhật ngay?\n\nMod và cài đặt được giữ nguyên.", SelfUpdate.Format(release.Version), SelfUpdate.Format(SelfUpdate.Current)))) return;
+        if (GamePaths.IsGameRunning()) throw new InvalidOperationException(Loc.T("Đang chạy game, thoát game rồi cập nhật."));
         UpdateNotice.IsEnabled = false;
-        UpdateNoticeText.Text = "Đang tải bản mới...";
+        UpdateNoticeText.Text = Loc.T("Đang tải bản mới...");
         try
         {
             await SelfUpdate.StartUpdate(release, Path.GetDirectoryName(Environment.ProcessPath)!);
@@ -90,7 +90,7 @@ public partial class MainWindow
         finally
         {
             UpdateNotice.IsEnabled = true;
-            UpdateNoticeText.Text = $"Có bản mới {SelfUpdate.Format(release.Version)}";
+            UpdateNoticeText.Text = Loc.TF("Có bản mới {0}", SelfUpdate.Format(release.Version));
         }
     }
 
@@ -99,7 +99,7 @@ public partial class MainWindow
         if (_updating || _newRelease is not { } release) return;
         _updating = true;
         try { await InstallLauncherUpdateAsync(release); }
-        catch (Exception error) { Log("Không cập nhật được launcher: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("Không cập nhật được launcher: ") + error.Message); }
         finally { _updating = false; }
     }
 

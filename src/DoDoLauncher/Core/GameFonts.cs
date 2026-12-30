@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using System.Text;
 using System.Text.Json.Nodes;
 
@@ -7,7 +7,7 @@ namespace DoDoLauncher.Core;
 /// <summary>A font choice in the translation app's config: "stock", "bundled" (Id) or "file" (Path).</summary>
 public sealed record FontChoice(string Label, string Kind, string? Id = null, string? Path = null)
 {
-    public static readonly FontChoice Stock = new("Font gốc của game", "stock");
+    public static readonly FontChoice Stock = new(Loc.T("Font gốc của game"), "stock");
 
     public JsonObject ToJson()
     {

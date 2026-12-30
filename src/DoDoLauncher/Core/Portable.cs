@@ -101,7 +101,7 @@ public sealed class ModVault(GamePaths game, string folder)
             if (PointsHere(root)) continue;
             if (Link(source) is { } other)
             {
-                if (Directory.Exists(other)) throw new IOException($"{source} đang trỏ tới {other}. Trả mod về game từ launcher đó trước.");
+                if (Directory.Exists(other)) throw new IOException(Loc.TF("{0} đang trỏ tới {1}. Trả mod về game từ launcher đó trước.", source, other));
                 Directory.Delete(source);
             }
             // Only the launcher's own mod folder is created when the game never had it.
@@ -177,7 +177,7 @@ public sealed class ModVault(GamePaths game, string folder)
     {
         var entries = Directory.EnumerateFileSystemEntries(source).ToList();
         var taken = entries.Select(e => Path.Combine(target, Path.GetFileName(e))).FirstOrDefault(Path.Exists);
-        if (taken is not null) throw new IOException("Đã tồn tại, không ghi đè: " + taken);
+        if (taken is not null) throw new IOException(Loc.T("Đã tồn tại, không ghi đè: ") + taken);
 
         var sameDrive = string.Equals(Path.GetPathRoot(source), Path.GetPathRoot(target), StringComparison.OrdinalIgnoreCase);
         var copied = new List<string>();
@@ -229,7 +229,7 @@ public sealed class ModVault(GamePaths game, string folder)
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                throw new IOException($"Đã chép xong sang {target} nhưng không xoá được bản cũ {entry}. Xoá phần còn lại trong {source} rồi thử lại.", e);
+                throw new IOException(Loc.TF("Đã chép xong sang {0} nhưng không xoá được bản cũ {1}. Xoá phần còn lại trong {2} rồi thử lại.", target, entry, source), e);
             }
         }
     }

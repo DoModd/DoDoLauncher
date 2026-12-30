@@ -26,7 +26,7 @@ public static class ImageCache
     static async Task<string> Download(string url, IProgress<long>? progress)
     {
         var uri = new Uri(url);
-        if (uri.Scheme != "https") throw new InvalidDataException("Ảnh không qua HTTPS: " + url);
+        if (uri.Scheme != "https") throw new InvalidDataException(Loc.T("Ảnh không qua HTTPS: ") + url);
         var target = Path.Combine(Folder, Convert.ToHexStringLower(SHA1.HashData(Encoding.UTF8.GetBytes(url))) + ".img");
         if (File.Exists(target)) return target;
 

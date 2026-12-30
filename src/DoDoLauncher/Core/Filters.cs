@@ -37,27 +37,27 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
 
     static readonly Dictionary<string, string> TagNames = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Scenery"] = "Phong cảnh", ["Portrait"] = "Chân dung", ["Realistic"] = "Tả thực", ["Cinematic"] = "Điện ảnh",
-        ["Anime"] = "Anime", ["Soft"] = "Dịu", ["Lighting"] = "Ánh sáng", ["Sharp"] = "Sắc nét", ["Bokeh"] = "Xoá phông",
-        ["Depth"] = "Chiều sâu", ["Gloss"] = "Bóng bẩy",
+        ["Scenery"] = Loc.T("Phong cảnh"), ["Portrait"] = Loc.T("Chân dung"), ["Realistic"] = Loc.T("Tả thực"), ["Cinematic"] = Loc.T("Điện ảnh"),
+        ["Anime"] = "Anime", ["Soft"] = Loc.T("Dịu"), ["Lighting"] = Loc.T("Ánh sáng"), ["Sharp"] = Loc.T("Sắc nét"), ["Bokeh"] = Loc.T("Xoá phông"),
+        ["Depth"] = Loc.T("Chiều sâu"), ["Gloss"] = Loc.T("Bóng bẩy"),
     };
 
     // Effect families and weights as the Toolbox computes them from a preset's technique list.
     static readonly (Regex Match, string Name)[] Families = new (string, string)[]
     {
         ("launchpad|uimask|letterbox|depth.?to|displaydepth", ""),
-        (@"rtgi|turbogi|specgi|radiantgi|ssgi|\bgi\b", "Ánh sáng toàn cục"),
-        ("mxao|ssao|gtao|hbao|ambientocclusion", "Đổ bóng khe"),
-        ("ssr|reflection", "Phản chiếu"),
-        ("dof|bokeh", "Xoá phông"),
-        ("relight|ambientlight", "Chiếu sáng lại"),
-        ("bloom|glow", "Toả sáng"),
+        (@"rtgi|turbogi|specgi|radiantgi|ssgi|\bgi\b", Loc.T("Ánh sáng toàn cục")),
+        ("mxao|ssao|gtao|hbao|ambientocclusion", Loc.T("Đổ bóng khe")),
+        ("ssr|reflection", Loc.T("Phản chiếu")),
+        ("dof|bokeh", Loc.T("Xoá phông")),
+        ("relight|ambientlight", Loc.T("Chiếu sáng lại")),
+        ("bloom|glow", Loc.T("Toả sáng")),
         ("hdr", "HDR"),
-        (@"sharpen|\bcas\b|clarity|lumasharpen", "Làm nét"),
-        ("lut|grade|lightroom|curves|levels|prod80|chromaticity|contrast|vibrance|tonemap|exposure|daltonize|color", "Chỉnh màu"),
-        (@"aa\b|antialias|fxaa|smaa|tfaa|taa", "Khử răng cưa"),
-        ("fog|haze", "Sương"),
-        ("denoise|deband|blur", "Làm mịn"),
+        (@"sharpen|\bcas\b|clarity|lumasharpen", Loc.T("Làm nét")),
+        ("lut|grade|lightroom|curves|levels|prod80|chromaticity|contrast|vibrance|tonemap|exposure|daltonize|color", Loc.T("Chỉnh màu")),
+        (@"aa\b|antialias|fxaa|smaa|tfaa|taa", Loc.T("Khử răng cưa")),
+        ("fog|haze", Loc.T("Sương")),
+        ("denoise|deband|blur", Loc.T("Làm mịn")),
     }.Select(x => (new Regex(x.Item1, RegexOptions.IgnoreCase), x.Item2)).ToArray();
 
     static readonly Regex Heavy = new("rtgi|turbogi|specgi|radiantgi|ssgi|immerse.*gi", RegexOptions.IgnoreCase);
@@ -202,7 +202,7 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
     public void SetCover(string file, string image)
     {
         var extension = Path.GetExtension(image).ToLowerInvariant();
-        if (!ImageExtensions.Contains(extension)) throw new InvalidDataException("Chỉ nhận ảnh png, jpg hoặc webp.");
+        if (!ImageExtensions.Contains(extension)) throw new InvalidDataException(Loc.T("Chỉ nhận ảnh png, jpg hoặc webp."));
         var stem = Stem(file);
         Directory.CreateDirectory(Covers);
         ClearCover(file);
@@ -276,7 +276,7 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
     /// <summary>Writes the choice into ReShade.ini for the next start. The game must be closed.</summary>
     public void Apply(string file)
     {
-        if (!HasReShade) throw new FileNotFoundException("Chưa có ReShade.ini. Cài DLSS5 trước.", IniPath);
+        if (!HasReShade) throw new FileNotFoundException(Loc.T("Chưa có ReShade.ini. Cài DLSS5 trước."), IniPath);
         if (file.Equals(Off, StringComparison.OrdinalIgnoreCase)) EnsureOffPreset();
         else if (!System.IO.File.Exists(Path.Combine(GamePresets, file))) Sync();
 
@@ -313,7 +313,7 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
     {
         if (file.Equals(Off, StringComparison.OrdinalIgnoreCase)) EnsureOffPreset();
         else if (!System.IO.File.Exists(Path.Combine(GamePresets, file)))
-            throw new InvalidOperationException("Preset này chưa có trong game. Thoát game rồi bấm 'Đồng bộ vào game'.");
+            throw new InvalidOperationException(Loc.T("Preset này chưa có trong game. Thoát game rồi bấm 'Đồng bộ vào game'."));
 
         var request = Path.Combine(GameDir, ".azur-preset-request");
         System.IO.File.WriteAllText(request + ".tmp", $"{DateTime.UtcNow.Ticks}\n{IniValue(file)}\n", new UTF8Encoding(false));
@@ -338,7 +338,7 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
         }
         if (Directory.Exists(input)) return ImportFolder(input);
         if (!input.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Chỉ nhận .ini, .zip, thư mục hoặc gói .sppack.");
+            throw new InvalidDataException(Loc.T("Chỉ nhận .ini, .zip, thư mục hoặc gói .sppack."));
 
         var staging = Path.Combine(Path.GetTempPath(), "dodo-filter-" + Guid.NewGuid().ToString("N"));
         try
@@ -355,10 +355,10 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
     void AddPreset(string file)
     {
         if (Techniques(System.IO.File.ReadLines(file)).Count == 0)
-            throw new InvalidDataException($"{Path.GetFileName(file)} không phải preset ReShade (không có dòng Techniques).");
+            throw new InvalidDataException(Loc.TF("{0} không phải preset ReShade (không có dòng Techniques).", Path.GetFileName(file)));
         var target = Path.Combine(UserStore, "Presets", Path.GetFileName(file));
         if (System.IO.File.Exists(target) || System.IO.File.Exists(Path.Combine(Store, "Presets", Path.GetFileName(file))))
-            throw new IOException("Đã có preset cùng tên: " + Path.GetFileName(file));
+            throw new IOException(Loc.T("Đã có preset cùng tên: ") + Path.GetFileName(file));
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         System.IO.File.Copy(file, target);
     }
@@ -370,7 +370,7 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
         var folders = Directory.EnumerateDirectories(folder, "*", SearchOption.AllDirectories).Prepend(folder).ToList();
         var assets = folders.Where(d => Path.GetFileName(d) is var n
             && (n.Equals("Shaders", StringComparison.OrdinalIgnoreCase) || n.Equals("Textures", StringComparison.OrdinalIgnoreCase))).ToList();
-        if (presets.Count == 0 && assets.Count == 0) throw new InvalidDataException("Không thấy preset hay thư mục Shaders nào.");
+        if (presets.Count == 0 && assets.Count == 0) throw new InvalidDataException(Loc.T("Không thấy preset hay thư mục Shaders nào."));
 
         foreach (var asset in assets)
             Files.CopyDirectory(asset, Path.Combine(UserStore,
@@ -385,7 +385,7 @@ public sealed class FilterLibrary(GamePaths game, AppPaths app)
         var count = SpPack.Extract(pack, e => e.Component != "filters" ? null
             : e.Name == "filters.json" || e.Name.StartsWith("Previews/") || Parts.Any(p => e.Name.StartsWith(p + "/"))
                 ? Path.Combine(Store, e.Name) : null);
-        if (count == 0) throw new InvalidDataException("Gói này không chứa filter.");
+        if (count == 0) throw new InvalidDataException(Loc.T("Gói này không chứa filter."));
         if (version is not null) System.IO.File.WriteAllText(Path.Combine(Store, ".version"), version);
         return count;
     }

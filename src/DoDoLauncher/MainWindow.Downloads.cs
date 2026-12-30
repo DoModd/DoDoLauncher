@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -29,8 +29,8 @@ public partial class MainWindow
 
         var active = jobs.Where(j => j.Active).ToList();
         var speed = active.Sum(j => j.Speed);
-        var summary = active.Count == 0 ? "" : $"{active.Count} file đang tải" + (speed >= 1 ? $" · {DownloadJob.Size((long)speed)}/s" : "");
-        DownloadSummary.Text = active.Count > 0 ? summary : jobs.Count > 0 ? "Không còn file nào đang tải." : "Chưa tải gì trong phiên này.";
+        var summary = active.Count == 0 ? "" : Loc.TF("{0} file đang tải", active.Count) + (speed >= 1 ? $" · {DownloadJob.Size((long)speed)}/s" : "");
+        DownloadSummary.Text = active.Count > 0 ? summary : jobs.Count > 0 ? Loc.T("Không còn file nào đang tải.") : Loc.T("Chưa tải gì trong phiên này.");
         DownloadInfo.Text = summary;
         var total = active.Sum(j => j.Total);
         DownloadBar.Value = total > 0 ? (double)active.Where(j => j.Total > 0).Sum(j => j.Received) / total : 0;

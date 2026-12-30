@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using DoDoLauncher.Core;
 using Microsoft.VisualBasic.FileIO;
@@ -23,7 +23,7 @@ public partial class MainWindow
         var states = _addonStore.States();
         var cards = _addons.Select(a => Card(a, states.GetValueOrDefault(a.Id))).ToList();
         AddonList.ItemsSource = cards;
-        AddonCount.Text = $"{cards.Count} addon · {cards.Count(c => c.Installed)} đã cài";
+        AddonCount.Text = Loc.TF("{0} addon · {1} đã cài", cards.Count, cards.Count(c => c.Installed));
         AddonEmpty.Visibility = cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -36,9 +36,9 @@ public partial class MainWindow
             ? state is not null && state.Version != addon.Version
             : latest.File is not null && state is not null && latest.File.Added > state.Added);
         var unknown = installed && state is null;
-        var status = !installed ? "Chưa cài" : outdated ? "Có bản mới" : unknown ? "Đã cài, chưa rõ bản nào" : "Đã cài";
-        var action = !installed ? "Cài" : outdated || unknown ? "Cập nhật" : "Cài lại";
-        return new AddonCard(addon, "bởi " + addon.Author, "v" + version.TrimStart('v'), status, action, !_addonBusy,
+        var status = !installed ? Loc.T("Chưa cài") : outdated ? Loc.T("Có bản mới") : unknown ? Loc.T("Đã cài, chưa rõ bản nào") : Loc.T("Đã cài");
+        var action = !installed ? Loc.T("Cài") : outdated || unknown ? Loc.T("Cập nhật") : Loc.T("Cài lại");
+        return new AddonCard(addon, Loc.T("bởi ") + addon.Author, "v" + version.TrimStart('v'), status, action, !_addonBusy,
             installed, outdated, _settings.AutoAddons.Contains(addon.Id));
     }
 
@@ -58,7 +58,7 @@ public partial class MainWindow
             }
             catch (Exception e)
             {
-                Log($"Không xem được bản mới của {addon.Name}: {e.Message}");
+                Log(Loc.TF("Không xem được bản mới của {0}: {1}", addon.Name, e.Message));
             }
         }
     }
@@ -81,19 +81,19 @@ public partial class MainWindow
         ShowAddons();
         try
         {
-            if (!_game.IsValid || GamePaths.IsGameRunning()) throw new InvalidOperationException("Thoát game trước.");
+            if (!_game.IsValid || GamePaths.IsGameRunning()) throw new InvalidOperationException(Loc.T("Thoát game trước."));
             if (addon.IsPlugin)
             {
                 download = await InstallPluginAddonAsync(addon);
                 return;
             }
             if (!_latest.ContainsKey(addon.Id)) await CheckAddonsAsync();
-            if (!_latest.TryGetValue(addon.Id, out var latest)) throw new InvalidOperationException("Không tìm được file trên GameBanana.");
+            if (!_latest.TryGetValue(addon.Id, out var latest)) throw new InvalidOperationException(Loc.T("Không tìm được file trên GameBanana."));
 
-            Log($"Đang tải {addon.Name} {latest.Version}...");
+            Log(Loc.TF("Đang tải {0} {1}...", addon.Name, latest.Version));
             download = await GameBanana.Download(latest.File);
             var old = Replaceable(addon, download);
-            if (ask && old.Count > 0 && !Confirm($"Thay {old.Count} bản đang cài bằng bản {latest.Version}? Bản cũ vào Thùng rác:\n\n"
+            if (ask && old.Count > 0 && !Confirm(Loc.TF("Thay {0} bản đang cài bằng bản {1}? Bản cũ vào Thùng rác:\n\n", old.Count, latest.Version)
                     + string.Join("\n", old.Select(m => m.Id)))) return;
 
             Change(() =>
@@ -101,7 +101,7 @@ public partial class MainWindow
                 var name = GameBanana.SafeFolderName(addon.Name);
                 var taken = Directory.Exists(Path.Combine(_game.Paks, ModLibrary.Roots[0], name));
                 // The new copy goes in first, so a bad archive never costs the old one.
-                var folder = _library.Install(download, taken ? name + " (mới)" : name);
+                var folder = _library.Install(download, taken ? name + Loc.T(" (mới)") : name);
                 Files.WriteJson(Path.Combine(folder, GameBanana.SourceFile), new ModSourceInfo(addon.ModId, latest.File.Id, latest.File.Added));
                 var keepOff = old.Count > 0 && old.All(m => !m.Enabled);
                 foreach (var mod in old) Recycle(mod);
@@ -109,10 +109,10 @@ public partial class MainWindow
                 if (keepOff) _library.SetEnabled(fresh, false);
                 if (taken && !Directory.Exists(Path.Combine(_game.Paks, ModLibrary.Roots[0], name))) _library.Rename(fresh, name);
                 _addonStore.SetState(addon.Id, new AddonState(latest.Version, latest.File.Id, latest.File.Added));
-                Log($"Đã cài addon {addon.Name} {latest.Version}.");
+                Log(Loc.TF("Đã cài addon {0} {1}.", addon.Name, latest.Version));
             });
         }
-        catch (Exception e) { Log($"LỖI addon {addon.Name}: {e.Message}"); }
+        catch (Exception e) { Log(Loc.TF("LỖI addon {0}: {1}", addon.Name, e.Message)); }
         finally
         {
             if (download is not null) Guard(() => Directory.Delete(Path.GetDirectoryName(download)!, true));
@@ -127,29 +127,29 @@ public partial class MainWindow
         var shipped = _library.PakNames(download);
         var copies = AddonStore.Installed(addon, _library.Scan());
         foreach (var mod in copies.Where(m => !m.Paks.All(p => shipped.Contains(AddonStore.PakName(p)))))
-            Log($"Giữ nguyên {mod.Id} vì thư mục còn chứa mod khác.");
+            Log(Loc.TF("Giữ nguyên {0} vì thư mục còn chứa mod khác.", mod.Id));
         return copies.Where(m => m.Paks.All(p => shipped.Contains(AddonStore.PakName(p)))).ToList();
     }
 
     async Task<string?> InstallPluginAddonAsync(AddonDef addon)
     {
-        var warning = $"{addon.Name} là plugin .asi, được nạp qua loader khi bấm Chơi. Launcher chưa thử nó trong game.";
+        var warning = Loc.TF("{0} là plugin .asi, được nạp qua loader khi bấm Chơi. Launcher chưa thử nó trong game.", addon.Name);
         if (_addonStore.HasProxyReShade)
-            warning += "\n\nGame đã có sẵn một ReShade (dxgi.dll, đi cùng DLSS5). Chạy thêm plugin này rất dễ làm game văng.";
-        if (!Confirm(warning + "\n\nVẫn cài?")) return null;
+            warning += Loc.T("\n\nGame đã có sẵn một ReShade (dxgi.dll, đi cùng DLSS5). Chạy thêm plugin này rất dễ làm game văng.");
+        if (!Confirm(warning + Loc.T("\n\nVẫn cài?"))) return null;
 
         var nvidia = Dlss5.GpuNames().Any(n => n.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase));
         var url = addon.DirectUrl
             ?? addon.Variants.FirstOrDefault(v => v.Label.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) == nvidia).Url
-            ?? throw new InvalidOperationException("Không có gói cho card này.");
-        Log($"Đang tải {addon.Name} {addon.Version}...");
+            ?? throw new InvalidOperationException(Loc.T("Không có gói cho card này."));
+        Log(Loc.TF("Đang tải {0} {1}...", addon.Name, addon.Version));
         var download = await GameBanana.DownloadPlugin(url);
         Change(() =>
         {
             _loader.Remove();
             _addonStore.InstallPlugin(addon, download);
             _addonStore.SetState(addon.Id, new AddonState(addon.Version, 0, 0));
-            Log($"Đã cài {addon.Name}. Plugin chỉ chạy khi mở game bằng nút Chơi.");
+            Log(Loc.TF("Đã cài {0}. Plugin chỉ chạy khi mở game bằng nút Chơi.", addon.Name));
         });
         return download;
     }
@@ -191,7 +191,7 @@ public partial class MainWindow
     {
         var addon = CardOf(sender).Addon;
         var copies = addon.IsPlugin ? [] : AddonStore.Installed(addon, _mods);
-        var what = addon.IsPlugin ? $"Gỡ {addon.Name}?" : $"Chuyển {copies.Count} bản của {addon.Name} vào Thùng rác?\n\n{string.Join("\n", copies.Select(m => IsMixed(addon, m) ? m.Id + " (chỉ xoá file pak của addon, giữ mod khác)" : m.Id))}";
+        var what = addon.IsPlugin ? Loc.TF("Gỡ {0}?", addon.Name) : Loc.TF("Chuyển {0} bản của {1} vào Thùng rác?\n\n{2}", copies.Count, addon.Name, string.Join("\n", copies.Select(m => IsMixed(addon, m) ? m.Id + Loc.T(" (chỉ xoá file pak của addon, giữ mod khác)") : m.Id)));
         if (!Confirm(what)) return;
         Change(() =>
         {
@@ -207,7 +207,7 @@ public partial class MainWindow
                     else Recycle(mod);
             _addonStore.SetState(addon.Id, null);
             _settings.AutoAddons.Remove(addon.Id);
-            Log("Đã gỡ " + addon.Name);
+            Log(Loc.T("Đã gỡ ") + addon.Name);
         });
         ShowAddons();
     }
@@ -226,6 +226,6 @@ public partial class MainWindow
     {
         var addon = CardOf(sender).Addon;
         if (Uri.TryCreate(addon.Link, UriKind.Absolute, out var link) && link.Scheme == "https") Open(link.AbsoluteUri);
-        else Log(addon.Name + " không có trang GameBanana.");
+        else Log(addon.Name + Loc.T(" không có trang GameBanana."));
     }
 }

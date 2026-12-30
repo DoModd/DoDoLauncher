@@ -1,4 +1,4 @@
-using System.Security.Cryptography;
+﻿using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
@@ -19,7 +19,7 @@ public static class SpPack
         stream.ReadExactly(head);
         var length = BitConverter.ToUInt32(head, 8);
         if (Encoding.ASCII.GetString(head, 0, 8) != "SPPACK01" || length is 0 or > 8 * 1024 * 1024)
-            throw new InvalidDataException("Không phải gói .sppack.");
+            throw new InvalidDataException(Loc.T("Không phải gói .sppack."));
         var header = new byte[length];
         stream.ReadExactly(header);
         var data = 12 + (long)length;
@@ -35,9 +35,9 @@ public static class SpPack
                 item.GetProperty("sha256").GetString()!,
                 item.GetProperty("size").GetInt64(),
                 item.GetProperty("offset").GetInt64());
-            if (!IsSafe(entry.Name)) throw new InvalidDataException("Tên file trong gói không hợp lệ: " + entry.Name);
+            if (!IsSafe(entry.Name)) throw new InvalidDataException(Loc.T("Tên file trong gói không hợp lệ: ") + entry.Name);
             if (entry.Size < 0 || entry.Offset < 0 || entry.Offset > stream.Length - data - entry.Size)
-                throw new InvalidDataException("Gói bị cắt cụt: " + entry.Name);
+                throw new InvalidDataException(Loc.T("Gói bị cắt cụt: ") + entry.Name);
             if (target(entry) is not { } path) continue;
 
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -56,7 +56,7 @@ public static class SpPack
             if (!Convert.ToHexStringLower(hash.GetHashAndReset()).Equals(entry.Sha256, StringComparison.OrdinalIgnoreCase))
             {
                 File.Delete(temp);
-                throw new InvalidDataException("File trong gói bị hỏng: " + entry.Name);
+                throw new InvalidDataException(Loc.T("File trong gói bị hỏng: ") + entry.Name);
             }
             File.Move(temp, path, true);
             count++;

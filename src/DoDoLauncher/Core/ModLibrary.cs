@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO.Compression;
 
 namespace DoDoLauncher.Core;
@@ -11,7 +11,7 @@ public sealed record Mod(string Id, string Name, string Folder, string Source, s
 
 public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
 {
-    public const string Unsorted = "Khác";
+    public static string Unsorted => Loc.T("Khác");
     public static readonly string[] Roots = ["AuroraMods", "~mods", "SilverPalaceMods"];
     const string GroupPrefix = "AU GRP - ";
     const string Disabled = ".disabled";
@@ -183,7 +183,7 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
 
         foreach (var (from, to) in renames)
         {
-            if (File.Exists(to)) throw new IOException($"Đã tồn tại: {to}");
+            if (File.Exists(to)) throw new IOException(Loc.TF("Đã tồn tại: {0}", to));
             File.Move(from, to);
             done.Add((from, to));
         }
@@ -278,12 +278,12 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
 
     static string CheckName(string name) =>
         name.Length > 0 && name == Path.GetFileName(name) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
-            && name.Trim(' ', '.') == name ? name : throw new InvalidDataException("Tên không hợp lệ.");
+            && name.Trim(' ', '.') == name ? name : throw new InvalidDataException(Loc.T("Tên không hợp lệ."));
 
     void Move(Mod mod, string target)
     {
-        if (!Directory.Exists(mod.Folder)) throw new InvalidOperationException("Mod này là file .pak lẻ, không đổi tên/nhóm được.");
-        if (Directory.Exists(target)) throw new IOException("Đã có thư mục: " + target);
+        if (!Directory.Exists(mod.Folder)) throw new InvalidOperationException(Loc.T("Mod này là file .pak lẻ, không đổi tên/nhóm được."));
+        if (Directory.Exists(target)) throw new IOException(Loc.T("Đã có thư mục: ") + target);
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         Directory.Move(mod.Folder, target);
 
@@ -314,7 +314,7 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
     {
         var name = modName is null ? Path.GetFileNameWithoutExtension(input.TrimEnd('\\', '/')) : CheckName(modName);
         var target = Path.Combine(game.Paks, Roots[0], name);
-        if (Directory.Exists(target)) throw new IOException($"Mod '{name}' đã có. Xoá hoặc đổi tên file trước.");
+        if (Directory.Exists(target)) throw new IOException(Loc.TF("Mod '{0}' đã có. Xoá hoặc đổi tên file trước.", name));
 
         var staging = Path.Combine(Path.GetTempPath(), "dodo-mod-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(staging);
@@ -327,10 +327,10 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
             else if (extension == ".pak")
                 foreach (var part in new[] { ".pak", ".utoc", ".ucas" }.Select(e => Path.ChangeExtension(input, e)).Where(File.Exists))
                     File.Copy(part, Path.Combine(staging, Path.GetFileName(part)));
-            else throw new InvalidDataException($"Không hỗ trợ định dạng {extension}");
+            else throw new InvalidDataException(Loc.TF("Không hỗ trợ định dạng {0}", extension));
 
             if (!Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories).Any(IsAnyPak))
-                throw new InvalidDataException("Không tìm thấy file .pak nào bên trong.");
+                throw new InvalidDataException(Loc.T("Không tìm thấy file .pak nào bên trong."));
 
             Files.CopyDirectory(staging, target);
             return target;
@@ -341,12 +341,12 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
     void Extract7z(string archive, string destination)
     {
         var tool = Path.Combine(app.Tools, "7z.exe");
-        if (!File.Exists(tool)) throw new FileNotFoundException("Thiếu 7z.exe để giải nén .7z/.rar", tool);
+        if (!File.Exists(tool)) throw new FileNotFoundException(Loc.T("Thiếu 7z.exe để giải nén .7z/.rar"), tool);
         var start = new ProcessStartInfo(tool) { CreateNoWindow = true, UseShellExecute = false };
         foreach (var argument in new[] { "x", "-y", "-p-", $"-o{destination}", archive })
             start.ArgumentList.Add(argument);
         using var process = Process.Start(start)!;
         process.WaitForExit();
-        if (process.ExitCode != 0) throw new InvalidDataException($"7z lỗi, mã {process.ExitCode} (có thể file có mật khẩu).");
+        if (process.ExitCode != 0) throw new InvalidDataException(Loc.TF("7z lỗi, mã {0} (có thể file có mật khẩu).", process.ExitCode));
     }
 }

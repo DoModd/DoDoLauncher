@@ -29,7 +29,7 @@ public static class SelfUpdate
     public static Version ParseSemVer(string text)
     {
         var match = System.Text.RegularExpressions.Regex.Match(text, @"^(\d+)\.(\d+)\.(\d+)$");
-        if (!match.Success) throw new InvalidDataException("Phiên bản lạ: " + text);
+        if (!match.Success) throw new InvalidDataException(Loc.T("Phiên bản lạ: ") + text);
         return new Version(int.Parse(match.Groups[1].Value), int.Parse(match.Groups[2].Value), int.Parse(match.Groups[3].Value), 0);
     }
 
@@ -46,7 +46,7 @@ public static class SelfUpdate
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
         var setup = new Uri(source, root.GetProperty("setup").GetString()!);
-        if (setup.Scheme != "https" || setup.Host != source.Host) throw new InvalidDataException("Link trình cài lạ: " + setup);
+        if (setup.Scheme != "https" || setup.Host != source.Host) throw new InvalidDataException(Loc.T("Link trình cài lạ: ") + setup);
         return new LauncherRelease(ReadVersion(root), setup, root.GetProperty("setupSha256").GetString()!);
     }
 
@@ -63,7 +63,7 @@ public static class SelfUpdate
     public static async Task StartUpdate(LauncherRelease release, string folder)
     {
         var sha = release.SetupSha256.ToLowerInvariant();
-        if (sha.Length != 64 || !sha.All(char.IsAsciiHexDigit)) throw new InvalidDataException("Trình cài tải về sai SHA-256.");
+        if (sha.Length != 64 || !sha.All(char.IsAsciiHexDigit)) throw new InvalidDataException(Loc.T("Trình cài tải về sai SHA-256."));
         var name = $"DoDoLauncher-Setup-{Format(release.Version)}.exe";
         // Named after the hash, so a later try resumes it only for the same release.
         var part = Path.Combine(Path.GetTempPath(), $"DoDoLauncher-Setup-{sha}.part");
@@ -76,7 +76,7 @@ public static class SelfUpdate
         {
             held.Dispose();
             File.Delete(setup);
-            throw new InvalidDataException("Trình cài tải về sai SHA-256.");
+            throw new InvalidDataException(Loc.T("Trình cài tải về sai SHA-256."));
         }
         var start = new ProcessStartInfo(setup) { UseShellExecute = false };
         start.ArgumentList.Add("/update");

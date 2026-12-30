@@ -14,11 +14,11 @@ public sealed record OnlineMod(int Id, string Name, string Author, string Catego
         var stamp = Math.Max(added, updated);
         if (stamp <= 0) return "";
         var seconds = Math.Max(now - stamp, 0);
-        var ago = seconds < 3600 ? $"{Math.Max(seconds / 60, 1)} phút" : seconds < 86400 ? $"{seconds / 3600} giờ"
-            : seconds < 30 * 86400 ? $"{seconds / 86400} ngày" : seconds < 365 * 86400 ? $"{seconds / (30 * 86400)} tháng"
-            : $"{seconds / (365 * 86400)} năm";
+        var ago = seconds < 3600 ? Loc.TF("{0} phút", Math.Max(seconds / 60, 1)) : seconds < 86400 ? Loc.TF("{0} giờ", seconds / 3600)
+            : seconds < 30 * 86400 ? Loc.TF("{0} ngày", seconds / 86400) : seconds < 365 * 86400 ? Loc.TF("{0} tháng", seconds / (30 * 86400))
+            : Loc.TF("{0} năm", seconds / (365 * 86400));
         // A new upload carries the same stamp twice, give or take the time it took to publish.
-        return $"{(updated > added + 3600 ? "Cập nhật" : "Đăng")} {ago} trước";
+        return Loc.TF("{0} {1} trước", (updated > added + 3600 ? Loc.T("Đã cập nhật") : Loc.T("Đăng")), ago);
     }
     public string ViewsText => Views == 0 ? "" : Views < 1000 ? $"👁 {Views}" : FormattableString.Invariant($"👁 {Views / 1000.0:0.#}k");
 }
@@ -186,7 +186,7 @@ public static class GameBanana
     public static async Task<string> DownloadPlugin(string url)
     {
         var uri = new Uri(url);
-        if (uri.Scheme != "https" || uri.Host != "host.getaurora.moe") throw new InvalidDataException("Link tải lạ: " + url);
+        if (uri.Scheme != "https" || uri.Host != "host.getaurora.moe") throw new InvalidDataException(Loc.T("Link tải lạ: ") + url);
         var folder = Path.Combine(Path.GetTempPath(), "dodo-dl-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
         var target = Path.Combine(folder, "plugin.zip");
@@ -279,7 +279,7 @@ public static class GameBanana
                 continue;
             }
             if (Length() > furthest) (furthest, attempt) = (Length(), 0);
-            else if (attempt >= Attempts) throw new IOException("Tải không trọn file sau nhiều lần thử.");
+            else if (attempt >= Attempts) throw new IOException(Loc.T("Tải không trọn file sau nhiều lần thử."));
         }
     }
     public static string SafeFolderName(string name)
@@ -317,7 +317,7 @@ public static class GameBanana
         try
         {
             await MirrorDownload.Run(Http, MirrorDownload.Sources(resolved), target, file.Size, job);
-            if (!await Matches(target, file.Md5!)) throw new InvalidDataException("File tải về sai MD5.");
+            if (!await Matches(target, file.Md5!)) throw new InvalidDataException(Loc.T("File tải về sai MD5."));
             job.Complete();
             return true;
         }
@@ -333,7 +333,7 @@ public static class GameBanana
     public static async Task<string> Download(OnlineFile file)
     {
         var uri = new Uri(file.Url);
-        if (uri.Scheme != "https" || uri.Host != "gamebanana.com") throw new InvalidDataException("Link tải lạ: " + file.Url);
+        if (uri.Scheme != "https" || uri.Host != "gamebanana.com") throw new InvalidDataException(Loc.T("Link tải lạ: ") + file.Url);
 
         var folder = Path.Combine(Path.GetTempPath(), "dodo-dl-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(folder);
@@ -352,7 +352,7 @@ public static class GameBanana
             if (!string.IsNullOrEmpty(file.Md5) ? !await Matches(part, file.Md5) : file.Size > 0 && new FileInfo(part).Length != file.Size)
             {
                 File.Delete(part);
-                throw new InvalidDataException("File tải về sai MD5.");
+                throw new InvalidDataException(Loc.T("File tải về sai MD5."));
             }
             File.Move(part, target, true);
             return target;

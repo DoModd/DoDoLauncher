@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 
 namespace DoDoLauncher.Core;
@@ -24,7 +24,7 @@ public sealed class DownloadJob(string name) : INotifyPropertyChanged
     public bool Active => State is DownloadState.Running or DownloadState.Paused;
 
     public double Fraction => State == DownloadState.Done ? 1 : Total > 0 ? Math.Min((double)Received / Total, 1) : 0;
-    public string PauseText => State == DownloadState.Paused ? "Tiếp tục" : "Tạm dừng";
+    public string PauseText => State == DownloadState.Paused ? Loc.T("Tiếp tục") : Loc.T("Tạm dừng");
 
     /// <summary>Bytes per second over the last few seconds.</summary>
     public double Speed
@@ -49,12 +49,12 @@ public sealed class DownloadJob(string name) : INotifyPropertyChanged
             var speed = Speed;
             return State switch
             {
-                DownloadState.Running => speed < 1 ? $"{size} · đang kết nối..."
-                    : $"{size} · {Size((long)speed)}/s" + (Total > Received ? $" · còn {Duration((Total - Received) / speed)}" : ""),
-                DownloadState.Paused => $"{size} · đã tạm dừng",
+                DownloadState.Running => speed < 1 ? Loc.TF("{0} · đang kết nối...", size)
+                    : $"{size} · {Size((long)speed)}/s" + (Total > Received ? Loc.TF(" · còn {0}", Duration((Total - Received) / speed)) : ""),
+                DownloadState.Paused => Loc.TF("{0} · đã tạm dừng", size),
                 DownloadState.Done => $"{Size(Received)} · xong",
-                DownloadState.Cancelled => "Đã huỷ",
-                _ => "Lỗi: " + _error,
+                DownloadState.Cancelled => Loc.T("Đã huỷ"),
+                _ => Loc.T("Lỗi: ") + _error,
             };
         }
     }
@@ -62,8 +62,8 @@ public sealed class DownloadJob(string name) : INotifyPropertyChanged
     public static string Size(long bytes) => bytes < 1024 * 1024 ? $"{bytes / 1024.0:0} KB"
         : bytes < 1L << 30 ? $"{bytes / 1048576.0:0.0} MB" : $"{bytes / 1073741824.0:0.00} GB";
 
-    public static string Duration(double seconds) => seconds < 60 ? $"{Math.Ceiling(seconds):0} giây"
-        : seconds < 3600 ? $"{Math.Ceiling(seconds / 60):0} phút" : $"{seconds / 3600:0.0} giờ";
+    public static string Duration(double seconds) => seconds < 60 ? Loc.TF("{0:0} giây", Math.Ceiling(seconds))
+        : seconds < 3600 ? Loc.TF("{0:0} phút", Math.Ceiling(seconds / 60)) : Loc.TF("{0:0.0} giờ", seconds / 3600);
 
     public void Toggle()
     {
@@ -105,7 +105,7 @@ public sealed class DownloadJob(string name) : INotifyPropertyChanged
             Task wait;
             lock (_gate)
             {
-                if (State == DownloadState.Cancelled) throw new OperationCanceledException("Đã huỷ tải.");
+                if (State == DownloadState.Cancelled) throw new OperationCanceledException(Loc.T("Đã huỷ tải."));
                 if (State != DownloadState.Paused)
                 {
                     State = DownloadState.Running;

@@ -40,12 +40,12 @@ static class Program
     static int Uninstall()
     {
         var folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
-        if (MessageBox.Show($"Gỡ DoDo launcher khỏi\n{folder}?\n\nThư mục Data và Mods được giữ lại, vì game có thể đang đọc mod từ đó. " +
-                "Muốn xoá hẳn, hãy mở launcher và bấm \"Trả mod về thư mục game\" trước.", "DoDo launcher",
+        if (MessageBox.Show(Loc.TF("Gỡ DoDo launcher khỏi\n{0}?\n\nThư mục Data và Mods được giữ lại, vì game có thể đang đọc mod từ đó. ", folder) +
+                Loc.T("Muốn xoá hẳn, hãy mở launcher và bấm \"Trả mod về thư mục game\" trước."), "DoDo launcher",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return 0;
         if (Installer.IsLauncherRunning())
         {
-            MessageBox.Show("Đóng DoDo launcher trước đã.", "DoDo launcher");
+            MessageBox.Show(Loc.T("Đóng DoDo launcher trước đã."), "DoDo launcher");
             return 1;
         }
         try
@@ -55,10 +55,10 @@ static class Program
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show("Gỡ chưa xong: " + e.Message, "DoDo launcher");
+            MessageBox.Show(Loc.T("Gỡ chưa xong: ") + e.Message, "DoDo launcher");
             return 1;
         }
-        MessageBox.Show("Đã gỡ.", "DoDo launcher");
+        MessageBox.Show(Loc.T("Đã gỡ."), "DoDo launcher");
         // The running uninstaller cannot delete itself; rmdir only takes the folder if nothing is left in it.
         Process.Start(new ProcessStartInfo("cmd.exe",
             $"/c ping 127.0.0.1 -n 3 > nul & del \"{Path.Combine(folder, Windows.Uninstaller)}\" & rmdir \"{folder}\"")

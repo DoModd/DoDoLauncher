@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.RegularExpressions;
 
 namespace DoDoLauncher.Core;
@@ -38,8 +38,8 @@ public sealed record PanelKey(string Label, string File, string Line, KeyStyle S
 
     public void Write(string key)
     {
-        if (!Allowed.Contains(key)) throw new InvalidOperationException($"Mod này không nhận phím {key}.");
-        if (!CanWrite) throw new InvalidOperationException("Chưa có file cấu hình. Vào game một lần để mod tạo file rồi sửa.");
+        if (!Allowed.Contains(key)) throw new InvalidOperationException(Loc.TF("Mod này không nhận phím {0}.", key));
+        if (!CanWrite) throw new InvalidOperationException(Loc.T("Chưa có file cấu hình. Vào game một lần để mod tạo file rồi sửa."));
         string text;
         if (IsRecord)
         {
@@ -81,16 +81,16 @@ public static class PanelKeys
         bool Ships(string text) => report.Assets.Any(a => a.Contains(text, StringComparison.OrdinalIgnoreCase));
 
         if (Ships("OSnow_Menu.luac"))
-            return [new("Mở bảng Snow", Path.Combine(saved, "OSnow_Config.txt"), "key_menu", KeyStyle.Unreal, Snow, "Zero")];
+            return [new(Loc.T("Mở bảng Snow"), Path.Combine(saved, "OSnow_Config.txt"), "key_menu", KeyStyle.Unreal, Snow, "Zero")];
         if (Ships("DragoHorse_") && Ships("Bureau/CameraUnlock.txt"))
-            return [new("Mở bảng Camera+", Path.Combine(saved, "DragoHorse_CameraPlusControls.txt"), "", KeyStyle.CameraPlus, CameraPlus, "Home")];
+            return [new(Loc.T("Mở bảng Camera+"), Path.Combine(saved, "DragoHorse_CameraPlusControls.txt"), "", KeyStyle.CameraPlus, CameraPlus, "Home")];
         if (Ships("UMG_Common_BottomPlayerInfo.luac"))
         {
             var file = Path.Combine(saved, "HUDMenu", "settings.txt");
             return
             [
-                new("Mở bảng HUD", file, "open_key", KeyStyle.Unreal, Unreal, null),
-                new("Ẩn HUD", file, "hide_key", KeyStyle.Unreal, Unreal, null),
+                new(Loc.T("Mở bảng HUD"), file, "open_key", KeyStyle.Unreal, Unreal, null),
+                new(Loc.T("Ẩn HUD"), file, "hide_key", KeyStyle.Unreal, Unreal, null),
             ];
         }
         return [];
@@ -102,9 +102,9 @@ public static class PanelKeys
         if (!File.Exists(file)) return [];
         return
         [
-            new("Bật/tắt FreeCam", file, "key_toggle", KeyStyle.FreeCam, FreeCam, null),
-            new("Làm mờ vật thể", file, "key_dither", KeyStyle.FreeCam, FreeCam, null),
-            new("Khoá camera", file, "key_lock", KeyStyle.FreeCam, FreeCam, null),
+            new(Loc.T("Bật/tắt FreeCam"), file, "key_toggle", KeyStyle.FreeCam, FreeCam, null),
+            new(Loc.T("Làm mờ vật thể"), file, "key_dither", KeyStyle.FreeCam, FreeCam, null),
+            new(Loc.T("Khoá camera"), file, "key_lock", KeyStyle.FreeCam, FreeCam, null),
         ];
     }
 

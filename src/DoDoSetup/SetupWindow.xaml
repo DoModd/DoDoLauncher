@@ -48,7 +48,7 @@
         </StackPanel>
 
         <StackPanel x:Name="Options">
-            <TextBlock Text="Cài vào" Foreground="#A1A1AA" Margin="0,0,0,6" />
+            <TextBlock x:Name="InstallLabel" Text="Cài vào" Foreground="#A1A1AA" Margin="0,0,0,6" />
             <DockPanel Margin="0,0,0,14">
                 <Button x:Name="BrowseButton" DockPanel.Dock="Right" Content="Chọn..." Click="OnBrowse" Margin="8,0,0,0" />
                 <TextBox x:Name="FolderBox" Background="#17181C" Foreground="#F4F4F5" CaretBrush="#F4F4F5" BorderBrush="#2A2B31" Padding="8,7" VerticalContentAlignment="Center" />

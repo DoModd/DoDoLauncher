@@ -12,7 +12,7 @@ An all-in-one launcher for **Silver Palace** (PC): mods, Vietnamese translation,
 
 <a href="https://github.com/DoModd/DoDoLauncher/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/DoModd/DoDoLauncher?style=flat-square&label=release&labelColor=0f0f0f&color=18181b"></a>
 <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/platform-Windows_10%2F11_x64-18181b?style=flat-square&labelColor=0f0f0f">
-<img alt="Interface: Vietnamese" src="https://img.shields.io/badge/interface-Vietnamese-18181b?style=flat-square&labelColor=0f0f0f">
+<img alt="Interface: Vietnamese / English" src="https://img.shields.io/badge/interface-Vietnamese%2FEnglish-18181b?style=flat-square&labelColor=0f0f0f">
 <img alt=".NET Self-Contained" src="https://img.shields.io/badge/.NET-Self--Contained-18181b?style=flat-square&labelColor=0f0f0f">
 
 <br>
@@ -30,7 +30,7 @@ An all-in-one launcher for **Silver Palace** (PC): mods, Vietnamese translation,
 </div>
 
 > [!IMPORTANT]
-> The launcher's interface is **in Vietnamese only**. Where this page names a button or menu, the Vietnamese label is shown in bold with its meaning in brackets.
+> The launcher interface comes in **Vietnamese and English** — chosen on first launch (auto-detected from your Windows display language) and switchable anytime in Settings. Where this page names a button or menu, the Vietnamese label is shown in bold with its meaning in brackets.
 
 ## Features
 

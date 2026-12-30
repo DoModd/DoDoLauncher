@@ -83,7 +83,7 @@ public partial class MainWindow
             ShowVi();
             await UpdateViAppAsync(_viManifest);
         }
-        catch (Exception e) { Log("Không cập nhật được app Việt hóa: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("Không cập nhật được app Việt hóa: ") + e.Message); }
     }
 
     async Task<bool> CloseViAppAsync(bool force)
@@ -110,11 +110,11 @@ public partial class MainWindow
         _viInstalling = true;
         try
         {
-            Log("Đang cài app Việt hóa...");
+            Log(Loc.T("Đang cài app Việt hóa..."));
             await VietHoa.RunSetup(setup);
-            Log("Đã cài app Việt hóa.");
+            Log(Loc.T("Đã cài app Việt hóa."));
         }
-        catch (Exception e) { Log("LỖI: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("LỖI: ") + e.Message); }
         finally { _viInstalling = false; }
     }
 
@@ -129,12 +129,12 @@ public partial class MainWindow
         _viInstalling = true;
         try
         {
-            Log("Đang tải app Việt hóa " + manifest.AppVersion);
+            Log(Loc.T("Đang tải app Việt hóa ") + manifest.AppVersion);
             using var setup = await VietHoa.DownloadTool(manifest);
             if (_viBusy || GamePaths.IsGameRunning()) return;
             var running = Process.GetProcessesByName(ViProcess).Length > 0;
-            if (!Confirm($"Đã tải app Việt hóa {manifest.AppVersion}. Chạy bộ cài ngay?"
-                    + (running ? "\n\nApp Việt hóa đang mở sẽ bị đóng. Nếu nó đang cài dở, đợi xong rồi hãy đồng ý." : "")
+            if (!Confirm(Loc.TF("Đã tải app Việt hóa {0}. Chạy bộ cài ngay?", manifest.AppVersion)
+                    + (running ? Loc.T("\n\nApp Việt hóa đang mở sẽ bị đóng. Nếu nó đang cài dở, đợi xong rồi hãy đồng ý.") : "")
                     + $"\n\n{manifest.AppNotes}"))
             {
                 _viDeclined = manifest.AppVersion;
@@ -143,13 +143,13 @@ public partial class MainWindow
             // Opened while the question was up: nobody has agreed to closing it.
             if (!running && Process.GetProcessesByName(ViProcess).Length > 0) return;
             if (!await CloseViAppAsync(force: false))
-                throw new InvalidOperationException("App Việt hóa chưa đóng, đóng nó rồi bấm nút cập nhật app.");
+                throw new InvalidOperationException(Loc.T("App Việt hóa chưa đóng, đóng nó rồi bấm nút cập nhật app."));
             await RunViSetupAsync(setup.Name);
         }
         finally
         {
             _viInstalling = false;
-            if (Tabs.SelectedItem is TabItem { Header: "Việt hóa" }) Guard(StartViTool);
+            if (Tabs.SelectedIndex == 5) Guard(StartViTool);
             ShowVi();
         }
     }
@@ -157,20 +157,20 @@ public partial class MainWindow
     async void OnViUpdateApp(object sender, RoutedEventArgs e)
     {
         if (_viInstalling || _viBusy || _viManifest is not { } manifest) return;
-        if (!Confirm($"Cập nhật app Việt hóa lên {manifest.AppVersion}?\n\n{manifest.AppNotes}")) return;
+        if (!Confirm(Loc.TF("Cập nhật app Việt hóa lên {0}?\n\n{1}", manifest.AppVersion, manifest.AppNotes))) return;
         // An automatic check may have started while the question was up.
         if (_viInstalling || _viBusy) return;
         _viInstalling = true;
         ViUpdateButton.IsEnabled = false;
         try
         {
-            Log("Đang tải app Việt hóa " + manifest.AppVersion);
+            Log(Loc.T("Đang tải app Việt hóa ") + manifest.AppVersion);
             using var setup = await VietHoa.DownloadTool(manifest);
             if (!await CloseViAppAsync(force: true))
-                throw new InvalidOperationException("App Việt hóa chưa đóng, đóng nó rồi bấm lại.");
+                throw new InvalidOperationException(Loc.T("App Việt hóa chưa đóng, đóng nó rồi bấm lại."));
             await RunViSetupAsync(setup.Name);
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
         finally
         {
             _viInstalling = false;
@@ -213,10 +213,10 @@ public partial class MainWindow
 
         var installed = File.Exists(_vi.ToolExe);
         var running = Process.GetProcessesByName(ViProcess).Length > 0;
-        ViHint.Text = _viInstalling ? "Đang cài app Việt hóa..." : !installed ? "Chưa cài app SilverPalaceTools Việt Hóa."
-            : running ? "Đang mở app Việt hóa..."
-            : _viToolSeen ? "App Việt hóa đã đóng. Nếu nó đang tự cập nhật, đợi một lát."
-            : "App Việt hóa chưa mở.";
+        ViHint.Text = _viInstalling ? Loc.T("Đang cài app Việt hóa...") : !installed ? Loc.T("Chưa cài app SilverPalaceTools Việt Hóa.")
+            : running ? Loc.T("Đang mở app Việt hóa...")
+            : _viToolSeen ? Loc.T("App Việt hóa đã đóng. Nếu nó đang tự cập nhật, đợi một lát.")
+            : Loc.T("App Việt hóa chưa mở.");
         ViOpenButton.Visibility = installed && !running && !_viInstalling ? Visibility.Visible : Visibility.Collapsed;
         // Running without a window: closed earlier but never exited. Only offered, since it may be the overlay.
         ViRestartButton.Visibility = running && !_viInstalling ? Visibility.Visible : Visibility.Collapsed;
@@ -225,7 +225,7 @@ public partial class MainWindow
 
     async void OnViCloseGame(object sender, RoutedEventArgs e)
     {
-        if (!Confirm("Đóng game Silver Palace bây giờ?")) return;
+        if (!Confirm(Loc.T("Đóng game Silver Palace bây giờ?"))) return;
         ViCloseGameButton.IsEnabled = false;
         try
         {
@@ -233,13 +233,13 @@ public partial class MainWindow
             for (var i = 0; i < 20 && GamePaths.IsGameRunning(); i++) await Task.Delay(500);
             if (GamePaths.IsGameRunning())
             {
-                if (!Confirm("Game chưa chịu đóng. Tắt hẳn tiến trình? Phần chưa lưu sẽ mất.")) return;
+                if (!Confirm(Loc.T("Game chưa chịu đóng. Tắt hẳn tiến trình? Phần chưa lưu sẽ mất."))) return;
                 foreach (var process in GameProcesses()) process.Kill();
                 for (var i = 0; i < 20 && GamePaths.IsGameRunning(); i++) await Task.Delay(500);
             }
-            Log(GamePaths.IsGameRunning() ? "LỖI: game vẫn đang chạy, đóng bằng Task Manager." : "Đã đóng game. Bấm \"Thử lại\" trong app Việt hóa.");
+            Log(GamePaths.IsGameRunning() ? Loc.T("LỖI: game vẫn đang chạy, đóng bằng Task Manager.") : Loc.T("Đã đóng game. Bấm \"Thử lại\" trong app Việt hóa."));
         }
-        catch (Exception error) { Log("LỖI đóng game: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI đóng game: ") + error.Message); }
         finally { ViCloseGameButton.IsEnabled = true; }
     }
 
@@ -255,7 +255,7 @@ public partial class MainWindow
             for (var i = 0; i < 20 && Process.GetProcessesByName(ViProcess).Length > 0; i++) await Task.Delay(250);
             Guard(StartViTool);
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
     }
 
     void OnViSite(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
@@ -272,7 +272,7 @@ public partial class MainWindow
         try
         {
             var manifest = await VietHoa.FetchManifest();
-            if (_viInstalling || !Confirm($"Tải và chạy bộ cài app Việt hóa {manifest.AppVersion}?\n\n{manifest.AppNotes}")) return;
+            if (_viInstalling || !Confirm(Loc.TF("Tải và chạy bộ cài app Việt hóa {0}?\n\n{1}", manifest.AppVersion, manifest.AppNotes))) return;
             _viInstalling = true;
             try
             {
@@ -281,7 +281,7 @@ public partial class MainWindow
             }
             finally { _viInstalling = false; }
         }
-        catch (Exception error) { Log("LỖI: " + error.Message); }
+        catch (Exception error) { Log(Loc.T("LỖI: ") + error.Message); }
     }
 
     void ShowVi()
@@ -290,12 +290,12 @@ public partial class MainWindow
         var game = VietHoa.GameVersion(_game.Root);
         var outdated = _viManifest is not null && installed is not null && installed != _viManifest.Version;
         var mismatch = _viManifest is not null && game is not null && game != _viManifest.GameVersion;
-        ViStatus.Text = "Bản dịch: " + (installed ?? "chưa cài")
-            + (outdated ? $" · có bản mới {_viManifest!.Version}" : "")
-            + (mismatch ? $" · lệch phiên bản: game {game}, bản dịch làm cho {_viManifest!.GameVersion}" : "");
+        ViStatus.Text = Loc.T("Bản dịch: ") + (installed ?? Loc.T("chưa cài"))
+            + (outdated ? Loc.TF(" · có bản mới {0}", _viManifest!.Version) : "")
+            + (mismatch ? Loc.TF(" · lệch phiên bản: game {0}, bản dịch làm cho {1}", game, _viManifest!.GameVersion) : "");
         var newApp = _viManifest is not null && VietHoa.IsNewer(_viManifest.AppVersion, VietHoa.ToolVersion());
         ViUpdateButton.Visibility = newApp ? Visibility.Visible : Visibility.Collapsed;
-        if (newApp) ViUpdateButton.Content = "Cập nhật app " + _viManifest!.AppVersion;
+        if (newApp) ViUpdateButton.Content = Loc.T("Cập nhật app ") + _viManifest!.AppVersion;
         ViStatus.Foreground = (Brush)FindResource(outdated || mismatch ? "Warn" : "Muted");
     }
 
@@ -309,10 +309,10 @@ public partial class MainWindow
             if (update) await UpdateViAppAsync(_viManifest);
             var installed = _vi.InstalledVersion;
             if (installed is null || installed == _viManifest.Version) return;
-            Log($"Có bản dịch mới {_viManifest.Version} (đang dùng {installed}).");
+            Log(Loc.TF("Có bản dịch mới {0} (đang dùng {1}).", _viManifest.Version, installed));
             if (update) await InstallViAsync(_viManifest);
         }
-        catch (Exception e) { Log("Không kiểm tra/cập nhật được Việt hóa: " + e.Message); }
+        catch (Exception e) { Log(Loc.T("Không kiểm tra/cập nhật được Việt hóa: ") + e.Message); }
     }
 
     /// <summary>The unattended update before playing; fonts and UID text are whatever the app was last set to.</summary>
@@ -321,23 +321,23 @@ public partial class MainWindow
         if (_viBusy) return;
         if (!_game.IsValid || GamePaths.IsGameRunning())
         {
-            Log("Đang chạy game hoặc sai thư mục game, chưa cài Việt hóa.");
+            Log(Loc.T("Đang chạy game hoặc sai thư mục game, chưa cài Việt hóa."));
             return;
         }
         _viBusy = true;
         string? output = null;
         try
         {
-            if (!File.Exists(_vi.ToolExe)) throw new FileNotFoundException("Chưa có app Việt hóa, mở tab Việt hóa để cài.");
+            if (!File.Exists(_vi.ToolExe)) throw new FileNotFoundException(Loc.T("Chưa có app Việt hóa, mở tab Việt hóa để cài."));
             await _vi.DownloadData(manifest, new Progress<string>(Log));
             if (_vi.ToolReplacesInGameUid())
-                Log("Lưu ý: phần đổi UID trên thẻ hồ sơ trong game không dựng được từ đây. Muốn giữ thì bấm Cài lại trong tab Việt hóa.");
-            Log("Đang dựng bản Việt hóa...");
+                Log(Loc.T("Lưu ý: phần đổi UID trên thẻ hồ sơ trong game không dựng được từ đây. Muốn giữ thì bấm Cài lại trong tab Việt hóa."));
+            Log(Loc.T("Đang dựng bản Việt hóa..."));
             output = await _vi.Build(_vi.WantsCustomFont(), _vi.UidFooterFromTool());
-            if (GamePaths.IsGameRunning()) throw new InvalidOperationException("Game vừa được mở, chưa cài.");
+            if (GamePaths.IsGameRunning()) throw new InvalidOperationException(Loc.T("Game vừa được mở, chưa cài."));
             _vi.Install(output, manifest.Version);
             _vi.StampToolConfig(manifest);
-            Log("Đã cài Việt hóa " + manifest.Version);
+            Log(Loc.T("Đã cài Việt hóa ") + manifest.Version);
         }
         finally
         {

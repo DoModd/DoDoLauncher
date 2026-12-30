@@ -27,8 +27,8 @@ static class Job
 
     public static async Task Run(string folder, bool desktop, bool menu, IProgress<JobState>? progress, CancellationToken cancel)
     {
-        if (Path.GetPathRoot(folder) == folder) throw new InvalidOperationException("Chọn một thư mục, không chọn cả ổ đĩa.");
-        if (Installer.IsLauncherRunning()) throw new InvalidOperationException("DoDo launcher đang mở. Đóng nó rồi thử lại.");
+        if (Path.GetPathRoot(folder) == folder) throw new InvalidOperationException(Loc.T("Chọn một thư mục, không chọn cả ổ đĩa."));
+        if (Installer.IsLauncherRunning()) throw new InvalidOperationException(Loc.T("DoDo launcher đang mở. Đóng nó rồi thử lại."));
 
         var version = Version;
         string? package = null;
@@ -46,7 +46,7 @@ static class Job
             if (await Task.Run(() => Installer.Sha256(package)) != release.Sha256.ToLowerInvariant())
             {
                 File.Delete(package);
-                throw new InvalidDataException("File tải về sai SHA-256, bấm Thử lại.");
+                throw new InvalidDataException(Loc.T("File tải về sai SHA-256, bấm Thử lại."));
             }
         }
 
@@ -57,7 +57,7 @@ static class Job
         {
             using var zip = package is null
                 ? Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip")
-                    ?? throw new InvalidOperationException("Trình cài này không kèm gói cài.")
+                    ?? throw new InvalidOperationException(Loc.T("Trình cài này không kèm gói cài."))
                 : File.OpenRead(package);
             Installer.Extract(zip, folder, unpack);
         });

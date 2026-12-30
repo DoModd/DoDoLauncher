@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 
 namespace DoDoLauncher.Core;
 
@@ -108,7 +108,7 @@ public sealed class AddonStore(GamePaths game, AppPaths app, string localAppData
         if (!Directory.EnumerateFiles(staging, "*.asi", SearchOption.AllDirectories).Any())
         {
             Directory.Delete(staging, true);
-            throw new InvalidDataException("Gói không có file .asi.");
+            throw new InvalidDataException(Loc.T("Gói không có file .asi."));
         }
         if (PluginInstalled(addon)) Directory.Delete(PluginDir(addon), true);
         Directory.Move(staging, PluginDir(addon));

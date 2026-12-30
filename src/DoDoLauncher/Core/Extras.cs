@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 
 namespace DoDoLauncher.Core;
 
@@ -16,7 +16,7 @@ public sealed class AsiModules(AppPaths app)
 
     public void Add(string file)
     {
-        if (!file.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Chỉ nhận file .asi");
+        if (!file.EndsWith(".asi", StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Loc.T("Chỉ nhận file .asi"));
         Directory.CreateDirectory(app.Modules);
         File.Copy(file, Path.Combine(app.Modules, Path.GetFileName(file)), false);
     }
@@ -70,20 +70,20 @@ public sealed class LuaMods(GamePaths game)
 
     public string Install(string zip)
     {
-        if (!Available) throw new DirectoryNotFoundException("Game chưa có UE4SS (thư mục ue4ss\\Mods).");
+        if (!Available) throw new DirectoryNotFoundException(Loc.T("Game chưa có UE4SS (thư mục ue4ss\\Mods)."));
         var staging = Path.Combine(Path.GetTempPath(), "dodo-lua-" + Guid.NewGuid().ToString("N"));
         try
         {
             ZipFile.ExtractToDirectory(zip, staging);
             var main = Directory.EnumerateFiles(staging, "main.lua", SearchOption.AllDirectories).FirstOrDefault()
-                ?? throw new InvalidDataException("Zip không có Scripts\\main.lua.");
+                ?? throw new InvalidDataException(Loc.T("Zip không có Scripts\\main.lua."));
             var scripts = Path.GetDirectoryName(main)!;
             var modDir = Path.GetFileName(scripts).Equals("Scripts", StringComparison.OrdinalIgnoreCase)
-                ? Path.GetDirectoryName(scripts)! : throw new InvalidDataException("main.lua phải nằm trong thư mục Scripts.");
+                ? Path.GetDirectoryName(scripts)! : throw new InvalidDataException(Loc.T("main.lua phải nằm trong thư mục Scripts."));
             var name = Path.TrimEndingDirectorySeparator(modDir) == Path.TrimEndingDirectorySeparator(staging)
                 ? Path.GetFileNameWithoutExtension(zip) : Path.GetFileName(modDir);
             var target = Path.Combine(Root, name);
-            if (Directory.Exists(target)) throw new IOException($"Đã có mod Lua '{name}'.");
+            if (Directory.Exists(target)) throw new IOException(Loc.TF("Đã có mod Lua '{0}'.", name));
             Files.CopyDirectory(modDir, target);
             SetEnabled(new Plugin(name, target, false), true);
             return name;

@@ -8,11 +8,11 @@
 
 # **DoDo** `launcher`
 
-Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Việt hóa, đồ họa và addon trong một cửa sổ.
+Launcher tất cả trong một cho **Silver Palace** (PC): quản lý mod, Việt hóa, đồ họa và addon trong một cửa sổ. Giao diện dùng được cả tiếng Việt lẫn tiếng Anh: chọn ngôn ngữ ngay lần mở đầu tiên (launcher tự nhận diện theo ngôn ngữ hiển thị của Windows) và đổi lại bất cứ lúc nào ở tab **Cài đặt**.
 
 <a href="https://github.com/DoModd/DoDoLauncher/releases/latest"><img alt="Bản mới nhất" src="https://img.shields.io/github/v/release/DoModd/DoDoLauncher?style=flat-square&label=release&labelColor=0f0f0f&color=18181b"></a>
 <img alt="Windows 10/11 x64" src="https://img.shields.io/badge/platform-Windows_10%2F11_x64-18181b?style=flat-square&labelColor=0f0f0f">
-<img alt="Ngôn ngữ: Tiếng Việt" src="https://img.shields.io/badge/language-Ti%E1%BA%BFng_Vi%E1%BB%87t-18181b?style=flat-square&labelColor=0f0f0f">
+<img alt="Ngôn ngữ: Tiếng Việt / English" src="https://img.shields.io/badge/language-Ti%E1%BA%BFng_Vi%E1%BB%87t%2FEnglish-18181b?style=flat-square&labelColor=0f0f0f">
 <img alt=".NET Self-Contained" src="https://img.shields.io/badge/.NET-Self--Contained-18181b?style=flat-square&labelColor=0f0f0f">
 
 <br>

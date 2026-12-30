@@ -8,6 +8,13 @@ Các bản đánh số theo ngày giờ trước `1.0.0` xem ở trang [Releases
 
 Chưa có thay đổi nào.
 
+## [1.1.0] - 2026-12-30
+
+### Cải tiến
+
+- Chọn ngôn ngữ ngay lần mở đầu tiên: launcher tự nhận diện ngôn ngữ hiển thị của Windows (tiếng Anh → English, còn lại → Tiếng Việt) và hỏi bằng hộp chọn song ngữ; đổi lại bất cứ lúc nào ở tab **Cài đặt** (Tự động / Tiếng Việt / English), áp dụng ngay không cần khởi động lại.
+- Giao diện tiếng Anh đầy đủ cho toàn bộ tab và thông báo; bộ cài cũng tự nhận diện ngôn ngữ máy khi cài.
+
 ## [1.0.1] - 2026-12-30
 
 ### Sửa lỗi

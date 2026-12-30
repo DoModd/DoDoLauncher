@@ -51,7 +51,7 @@ public sealed class IniFile
 
     public void Set(string section, string key, string value)
     {
-        if (value.Contains('\n') || value.Contains('\r')) throw new InvalidDataException("Giá trị ini không được xuống dòng.");
+        if (value.Contains('\n') || value.Contains('\r')) throw new InvalidDataException(Loc.T("Giá trị ini không được xuống dòng."));
         var (start, end) = Section(section);
         if (start < 0)
         {
@@ -87,7 +87,7 @@ public sealed class Graphics(GamePaths game, string localAppData)
 
     public IniFile Open() => HasReShade
         ? new IniFile(IniPath)
-        : throw new FileNotFoundException("Chưa có ReShade.ini. Cài DLSS5 trước.", IniPath);
+        : throw new FileNotFoundException(Loc.T("Chưa có ReShade.ini. Cài DLSS5 trước."), IniPath);
 
     public void Apply(IReadOnlyDictionary<(string Section, string Key), string> values)
     {
@@ -129,14 +129,14 @@ public sealed class Graphics(GamePaths game, string localAppData)
         var values = look.Entries("RenoDX DLSS5 preset")
             .Where(e => e.Key.StartsWith("NR", StringComparison.Ordinal))
             .ToDictionary(e => (DlssSection, e.Key), e => e.Value);
-        if (values.Count == 0) throw new InvalidDataException("Preset không có khoá NR nào.");
+        if (values.Count == 0) throw new InvalidDataException(Loc.T("Preset không có khoá NR nào."));
         Apply(values);
     }
 
     public void SaveLook(string name)
     {
         if (name != Path.GetFileName(name) || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-            throw new InvalidDataException("Tên preset không hợp lệ.");
+            throw new InvalidDataException(Loc.T("Tên preset không hợp lệ."));
         var lines = new List<string> { "[RenoDX DLSS5 preset]", $"Name={name}" };
         lines.AddRange(Open().Entries(DlssSection)
             .Where(e => e.Key.StartsWith("NR", StringComparison.Ordinal) && !e.Key.StartsWith("NRFrameGen", StringComparison.Ordinal) && !e.Key.EndsWith("Key", StringComparison.Ordinal))
