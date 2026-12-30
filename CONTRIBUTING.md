@@ -1,6 +1,6 @@
 # Đóng góp cho DoDo Launcher
 
-Cảm ơn bạn đã quan tâm. Mã nguồn nằm trong thư mục [`src/`](src) để mọi người đọc và kiểm tra. **Giấy phép chưa được chọn**: cho đến khi có file `LICENSE`, mọi quyền được bảo lưu, bạn được xem nhưng chưa được sao chép hay phân phối lại.
+Cảm ơn bạn đã quan tâm. Mã nguồn nằm trong thư mục [`src/`](src) để mọi người đọc và kiểm tra. Bản quyền được chọn là [MIT License](LICENSE).
 
 ## Báo lỗi
 
