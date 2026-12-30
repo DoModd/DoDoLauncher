@@ -16,9 +16,8 @@ public static class Loc
 {
     public static string Lang { get; private set; } = Detect();
 
-    /// <summary>English on an English Windows UI culture, Vietnamese otherwise.</summary>
-    public static string Detect() =>
-        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" ? "en" : "vi";
+    /// <summary>Always English by default regardless of Windows UI culture.</summary>
+    public static string Detect() => "en";
 
     /// <summary>"en"/"vi" pick directly; anything else (including "auto" and null) follows the Windows UI culture.</summary>
     public static void Set(string? choice) => Lang = choice is "en" or "vi" ? choice : Detect();

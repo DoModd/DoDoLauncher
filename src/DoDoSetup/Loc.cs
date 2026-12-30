@@ -7,7 +7,7 @@ namespace DoDoSetup;
 
 internal static class Loc
 {
-    private static readonly bool En = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en";
+    private static readonly bool En = true;
 
     public static string T(string vi) => En && Plain.TryGetValue(vi, out var en) ? en : vi;
 
