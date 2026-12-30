@@ -6,6 +6,10 @@ Các bản đánh số theo ngày giờ trước `1.0.0` xem ở trang [Releases
 
 ## [Chưa phát hành]
 
+Chưa có thay đổi nào.
+
+## [1.0.1] - 2026-12-30
+
 ### Sửa lỗi
 
 - Cập nhật app Việt hóa không còn làm cửa sổ app bung ra ngoài launcher: app được đưa vào tab Việt hóa ngay khi mở, và không còn bị đóng mỗi khi bạn rời tab.
