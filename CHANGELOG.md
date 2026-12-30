@@ -4,9 +4,17 @@ Mọi thay đổi đáng chú ý của **DoDo Launcher** được ghi ở đây.
 
 Các bản đánh số theo ngày giờ trước `1.0.0` xem ở trang [Releases](https://github.com/DoModd/DoDoLauncher/releases).
 
-## [Chưa phát hành]
+## [1.1.1] - 2026-12-30
 
-Chưa có thay đổi nào.
+### Sửa lỗi
+
+- Hộp chọn ngôn ngữ được thiết kế lại theo giao diện Monochrome Premium v3: nền tối (#0A0A0C / #0F0F0F), viền trắng opacity 0.12, góc bo tròn 16px, header gồm logo D và nút đóng ×, typography Inter / Be Vietnam Pro / Segoe UI Variable.
+- Ngôn ngữ mặc định luôn là English (không nhận diện theo ngôn ngữ Windows của máy); thứ tự nút: Tự động (Windows: en), English, Tiếng Việt.
+- Sau khi chọn ngôn ngữ, launcher mở cửa sổ chính ngay (trước đó cửa sổ chính không mở).
+
+### Cải tiến
+
+- Thêm LICENSE MIT và liên kết trong README, README.en và CONTRIBUTING.
 
 ## [1.1.0] - 2026-12-30
 

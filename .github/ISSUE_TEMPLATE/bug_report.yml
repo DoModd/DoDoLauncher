@@ -13,6 +13,7 @@ body:
       label: Phiên bản DoDo Launcher
       description: Xem trong tab **Cài đặt**, mục DoDo launcher, dòng bắt đầu bằng "Bản".
       options:
+        - "1.1.1"
         - "1.1.0"
         - "1.0.1"
         - "1.0.0"
