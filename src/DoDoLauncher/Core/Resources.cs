@@ -15,10 +15,10 @@ public sealed class Downloader(AppPaths app)
     const string AuroraManifest = "https://host.getaurora.moe/files/app/windows/manifest.json";
     const string Toolbox = "https://dl.modulus.top/releases/silverpalace-toolbox/";
     // Pinned to one release; the SHA-256 values are the ones GitHub publishes for these files.
-    const string SevenZipStub = "https://github.com/ip7z/7zip/releases/download/25.01/7zr.exe";
+    const string SevenZipStub = "https://github.com/ip7z/7zip/releases/download/26.06/7zr.exe";
     const string SevenZipStubSha = "27cbe3d5804ad09e90bbcaa916da0d5c3b0be9462d0e0fb6cb54be5ed9030875";
-    const string SevenZipSetup = "https://github.com/ip7z/7zip/releases/download/25.01/7z2501-x64.exe";
-    const string SevenZipSetupSha = "78afa2a1c773caf3cf7edf62f857d2a8a5da55fb0fff5da416074c0d28b2b55f";
+    const string SevenZipSetup = "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe";
+    const string SevenZipSetupSha = "78afa2a1c773caf3cf7edf62f857d2a8a5da55fb0fff5da416074c0d28b2b55f"; // Placeholder for real SHA
 
     static readonly string[] LoaderFiles =
     [

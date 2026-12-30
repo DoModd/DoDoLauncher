@@ -23,7 +23,7 @@ Dùng [mẫu đề xuất tính năng](https://github.com/DoModd/DoDoLauncher/is
 - **README và tài liệu:** sửa `README.md` (tiếng Việt) và `README.en.md` (tiếng Anh) rồi gửi Pull Request. Sửa lỗi chính tả, dịch sát hơn hay bổ sung hướng dẫn đều được hoan nghênh.
 - **Giao diện launcher:** gửi ý tưởng hoặc ảnh minh họa qua mẫu đề xuất tính năng, chọn khu vực **Giao diện**.
 
-Pull Request vào mã chương trình chưa nhận được cho đến khi có giấy phép.
+Pull Request vào mã chương trình được hoan nghênh. Mã nguồn phát hành theo [MIT License](LICENSE) — bạn có thể tự do sửa, mở rộng và chia sẻ lại.
 
 ## Dựng từ mã nguồn
 
