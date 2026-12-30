@@ -1007,7 +1007,7 @@
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE768;" FontFamily="{StaticResource Icons}" FontWeight="Normal" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0" />
                         <StackPanel>
-                            <TextBlock Text="Chơi" FontSize="15" FontWeight="ExtraBold" />
+                            <TextBlock x:Name="PlayLabel" Text="Chơi" FontSize="15" FontWeight="ExtraBold" />
                             <TextBlock x:Name="PlayCount" FontSize="10.5" FontWeight="Medium" Opacity="0.65" />
                         </StackPanel>
                     </StackPanel>

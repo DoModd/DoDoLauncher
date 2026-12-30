@@ -6,7 +6,11 @@ Các bản đánh số theo ngày giờ trước `1.0.0` xem ở trang [Releases
 
 ## [Chưa phát hành]
 
-Chưa có thay đổi nào.
+### Sửa lỗi
+
+- Cập nhật app Việt hóa không còn làm cửa sổ app bung ra ngoài launcher: app được đưa vào tab Việt hóa ngay khi mở, và không còn bị đóng mỗi khi bạn rời tab.
+- Sau khi đóng launcher của game mà chưa vào game, DoDo Launcher tự bỏ chờ thay vì treo tới 15 phút. Nút **Chơi** đổi thành **Hủy chờ** để hủy bất cứ lúc nào.
+- Loader theo Aurora mới nhất (`v2.4.2`): thêm 2 wrapper `dwmapi.dll` (Fallback) và `xinput1_4.dll` (Legacy) vào danh sách tải và chọn trong tab Cài đặt, bên cạnh 3 wrapper cũ.
 
 ## [1.0.0] - 2026-12-28
 

@@ -5,7 +5,7 @@ public sealed record DeployedFile(string Path, string Sha256);
 /// <summary>Places the Everlight pak loader (imported from Aurora) before launch and removes it afterwards.</summary>
 public sealed class Loader(GamePaths game, AppPaths app, string wrapper = "dbghelp.dll")
 {
-    public static readonly string[] Wrappers = ["dbghelp.dll", "winhttp.dll", "winmm.dll"];
+    public static readonly string[] Wrappers = ["dbghelp.dll", "winhttp.dll", "winmm.dll", "dwmapi.dll", "xinput1_4.dll"];
 
     IEnumerable<(string Source, string Target)> Plan()
     {

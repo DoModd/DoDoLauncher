@@ -570,7 +570,21 @@ public partial class MainWindow : Window
         });
     }
 
-    async void OnPlay(object sender, RoutedEventArgs e) => await Play(modded: true);
+    CancellationTokenSource? _playCancel;
+
+    async void OnPlay(object sender, RoutedEventArgs e)
+    {
+        // While waiting for the game, this button is the way out.
+        if (_playing) _playCancel?.Cancel();
+        else await Play(modded: true);
+    }
+
+    void SetPlayWaiting(bool waiting)
+    {
+        PlayButton.IsEnabled = waiting;
+        PlayLabel.Text = waiting ? "Hủy chờ" : "Chơi";
+        PlayButton.ToolTip = waiting ? "Không vào game nữa: bỏ chờ và trả mod về như cũ" : null;
+    }
 
     async void OnPlayClean(object sender, RoutedEventArgs e) => await Play(modded: false);
 
@@ -601,17 +615,36 @@ public partial class MainWindow : Window
                 Log($"Tạm tắt {_library.Bypass()} file pak.");
             }
             Process.Start(new ProcessStartInfo(launcher) { WorkingDirectory = Path.GetDirectoryName(launcher), UseShellExecute = true });
-            Log("Đã mở launcher game, bấm Play trong đó.");
+            Log("Đã mở launcher game, bấm Play trong đó. Đóng launcher game hoặc bấm Hủy chờ nếu không chơi nữa.");
 
-            if (!await WaitFor(GamePaths.IsGameRunning, TimeSpan.FromMinutes(15)))
+            _playCancel = new CancellationTokenSource();
+            GameWait outcome;
+            SetPlayWaiting(true);
+            try
             {
-                Log("Không thấy game chạy sau 15 phút.");
+                var folder = Path.GetDirectoryName(launcher)!;
+                outcome = await PlayWatch.WaitForGame(GamePaths.IsGameRunning, () => PlayWatch.AnyRunningUnder(folder),
+                    TimeSpan.FromSeconds(20), TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(1), _playCancel.Token);
+            }
+            finally
+            {
+                SetPlayWaiting(false);
+                _playCancel.Dispose();
+                _playCancel = null;
+            }
+            if (outcome != GameWait.Started)
+            {
+                Log(outcome switch
+                {
+                    GameWait.Cancelled => "Đã hủy chờ game.",
+                    GameWait.LauncherClosed => "Launcher game đã đóng, chưa vào game. Đã bỏ chờ.",
+                    _ => "Không thấy game chạy sau 15 phút.",
+                });
                 return;
             }
             Log("Game đang chạy.");
             await WaitFor(() => !GamePaths.IsGameRunning(), Timeout.InfiniteTimeSpan);
-            Log("Game đã thoát.");
-        }
+            Log("Game đã thoát.");        }
         catch (Exception error) { Log("LỖI: " + error.Message); }
         finally
         {

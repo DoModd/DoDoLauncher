@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using DoDoLauncher.Core;
@@ -14,6 +15,7 @@ public partial class MainWindow
     string? _viDeclined;
     DateTime _viGameChecked;
     DateTime _viAppChecked;
+    bool _viSetupStarted;
     WindowVeil? _viVeil;
 
     void InitViTool()
@@ -33,18 +35,33 @@ public partial class MainWindow
     /// <summary>First visit to the tab: open the app, then keep adopting it, including after it updates itself.</summary>
     void ShowViTool()
     {
-        if (_viWatch is null)
+        EnsureViWatcher();
+        if (!_viSetupStarted)
         {
-            _viVeil = new WindowVeil(ViProcess, () => !ViHost.HasTool);
-            _viWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
-            _viWatch.Tick += (_, _) => Guard(WatchViTool);
-            _viWatch.Start();
+            _viSetupStarted = true;
             _ = SetupViAsync();
         }
-        else if (_settings.ViAutoUpdate && DateTime.UtcNow - _viAppChecked > TimeSpan.FromMinutes(5))
-            _ = RefreshViAppAsync();
+        else
+        {
+            if (_settings.ViAutoUpdate && DateTime.UtcNow - _viAppChecked > TimeSpan.FromMinutes(5)) _ = RefreshViAppAsync();
+            // The app stays open while the tab is not shown, but may have been closed or never started.
+            Guard(StartViTool);
+        }
         ShowVi();
         Guard(WatchViTool);
+    }
+
+    /// <summary>
+    /// Hides the app's window from the moment it appears and moves it into the launcher, wherever it was
+    /// started from: the tab, an update, or the installer opening it when it finishes.
+    /// </summary>
+    void EnsureViWatcher()
+    {
+        if (_viWatch is not null) return;
+        _viVeil = new WindowVeil(ViProcess, () => !ViHost.HasTool);
+        _viWatch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        _viWatch.Tick += (_, _) => Guard(WatchViTool);
+        _viWatch.Start();
     }
 
     /// <summary>Installs the app that came with the launcher when this PC does not have it, then opens it.</summary>
@@ -88,6 +105,8 @@ public partial class MainWindow
 
     async Task RunViSetupAsync(string setup)
     {
+        // Before the installer runs: it starts the app itself when it finishes.
+        EnsureViWatcher();
         _viInstalling = true;
         try
         {
@@ -130,7 +149,7 @@ public partial class MainWindow
         finally
         {
             _viInstalling = false;
-            if (_viWatch is not null) Guard(StartViTool);
+            if (Tabs.SelectedItem is TabItem { Header: "Việt hóa" }) Guard(StartViTool);
             ShowVi();
         }
     }

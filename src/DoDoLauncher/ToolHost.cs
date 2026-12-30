@@ -12,7 +12,8 @@ public sealed class ToolHost : HwndHost
     const long WS_CHILD = 0x40000000, WS_VISIBLE = 0x10000000, WS_CLIPCHILDREN = 0x02000000;
     const long WS_POPUP = 0x80000000, WS_CAPTION = 0x00C00000, WS_THICKFRAME = 0x00040000, WS_SYSMENU = 0x00080000,
         WS_MINIMIZEBOX = 0x00020000, WS_MAXIMIZEBOX = 0x00010000, WS_MAXIMIZE = 0x01000000;
-    const long WS_EX_TOPMOST = 0x8;
+    const long WS_EX_TOPMOST = 0x8, WS_EX_TOOLWINDOW = 0x80;
+    const int ParkedWidth = 1200, ParkedHeight = 700;
     const int SW_RESTORE = 9, WM_PARENTNOTIFY = 0x0210, WM_LBUTTONDOWN = 0x0201, WM_RBUTTONDOWN = 0x0204, WM_CLOSE = 0x0010;
     const uint SWP_NOZORDER = 0x4, SWP_FRAMECHANGED = 0x20, GW_OWNER = 4;
 
@@ -40,7 +41,7 @@ public sealed class ToolHost : HwndHost
     [DllImport("user32.dll")] static extern IntPtr SetFocus(IntPtr window);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window, int message, IntPtr wide, IntPtr low);
 
-    IntPtr _container, _tool;
+    IntPtr _container, _tool, _holder;
     long _originalStyle;
 
     public bool HasTool => _tool != IntPtr.Zero && IsWindow(_tool);
@@ -74,21 +75,46 @@ public sealed class ToolHost : HwndHost
             && (GetWindowLongPtr(window, GWL_EXSTYLE).ToInt64() & (WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE)) == 0;
     }
 
+    /// <summary>
+    /// An invisible top-level window. A program parked under it is not shown, and it stays alive while the
+    /// tab that shows it is not selected, which is when the tab's own window does not exist.
+    /// </summary>
+    IntPtr Holder()
+    {
+        if (_holder == IntPtr.Zero || !IsWindow(_holder))
+            _holder = CreateWindowEx((int)WS_EX_TOOLWINDOW, "static", null, WS_POPUP, 0, 0, ParkedWidth, ParkedHeight,
+                IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        if (_holder == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
+        return _holder;
+    }
+
+    /// <summary>Hides the program without closing it. Sized like a normal window, since some programs misbehave at zero size.</summary>
+    void Park()
+    {
+        SetParent(_tool, Holder());
+        SetWindowPos(_tool, IntPtr.Zero, 0, 0, ParkedWidth, ParkedHeight, SWP_NOZORDER | SWP_FRAMECHANGED);
+    }
+
     public void Adopt(IntPtr window)
     {
-        if (_container == IntPtr.Zero || HasTool || window == IntPtr.Zero) return;
+        if (HasTool || window == IntPtr.Zero) return;
         _originalStyle = GetWindowLongPtr(window, GWL_STYLE).ToInt64();
         if ((_originalStyle & WS_MAXIMIZE) != 0) ShowWindow(window, SW_RESTORE);
         var style = GetWindowLongPtr(window, GWL_STYLE).ToInt64()
             & ~(WS_POPUP | WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX) | WS_CHILD;
         SetWindowLongPtr(window, GWL_STYLE, (IntPtr)style);
-        if (SetParent(window, _container) == IntPtr.Zero)
+        if (SetParent(window, _container != IntPtr.Zero ? _container : Holder()) == IntPtr.Zero)
         {
             var error = Marshal.GetLastWin32Error();
             SetWindowLongPtr(window, GWL_STYLE, (IntPtr)_originalStyle);
             throw new Win32Exception(error);
         }
         _tool = window;
+        if (_container == IntPtr.Zero)
+        {
+            Park();
+            return;
+        }
         Fit(SWP_FRAMECHANGED);
         SetFocus(window);
     }
@@ -96,7 +122,7 @@ public sealed class ToolHost : HwndHost
     /// <summary>Keeps the program filling the tab, also after it resizes itself.</summary>
     public void Fit(uint flags = 0)
     {
-        if (!HasTool || !GetClientRect(_container, out var area) || !GetWindowRect(_tool, out var now)) return;
+        if (!HasTool || _container == IntPtr.Zero || !GetClientRect(_container, out var area) || !GetWindowRect(_tool, out var now)) return;
         if (flags == 0 && now.Right - now.Left == area.Right && now.Bottom - now.Top == area.Bottom) return;
         SetWindowPos(_tool, IntPtr.Zero, 0, 0, area.Right, area.Bottom, SWP_NOZORDER | flags);
     }
@@ -117,12 +143,19 @@ public sealed class ToolHost : HwndHost
         _container = CreateWindowEx(0, "static", null, WS_CHILD | WS_VISIBLE | WS_CLIPCHILDREN, 0, 0, 0, 0,
             parent.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
         if (_container == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
+        // Coming back to the tab: the program that was parked moves back in.
+        if (HasTool)
+        {
+            SetParent(_tool, _container);
+            Fit(SWP_FRAMECHANGED);
+        }
         return new HandleRef(this, _container);
     }
 
     protected override void DestroyWindowCore(HandleRef window)
     {
-        CloseTool();
+        // Leaving the tab destroys this window; the program is parked first, not closed, and not destroyed with it.
+        if (HasTool) Park();
         DestroyWindow(window.Handle);
         _container = IntPtr.Zero;
     }

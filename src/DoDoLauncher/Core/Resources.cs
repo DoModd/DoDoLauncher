@@ -24,6 +24,7 @@ public sealed class Downloader(AppPaths app)
     [
         "Everlight.asi", "EverlightEngineLib-x64.asi", "Configurations/Everlight.cfg", "Configurations/Everlight.sig",
         "Plugins/ipc.asi", "Wrappers/dbghelp.dll", "Wrappers/winhttp.dll", "Wrappers/winmm.dll",
+        "Wrappers/dwmapi.dll", "Wrappers/xinput1_4.dll",
     ];
 
     string AddonDefs => System.IO.Path.Combine(app.Data, "addon-defs");
