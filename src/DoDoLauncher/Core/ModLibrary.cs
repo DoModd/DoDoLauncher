@@ -92,8 +92,7 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
                     : [d]);
             foreach (var folder in folders)
             {
-                var paksRaw = RustBridge.ScanFilesJson(folder);
-                var paks = (paksRaw ?? Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).ToList()).Where(IsAnyPak).ToList();
+                var paks = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Where(IsAnyPak).ToList();
                 if (paks.Count > 0)
                     mods.Add(Create(source, Path.GetFileName(folder), folder, $"{source}/{Path.GetRelativePath(root, folder)}", paks));
             }
@@ -275,8 +274,7 @@ public sealed class ModLibrary(GamePaths game, Settings settings, AppPaths app)
     }
 
     IEnumerable<string> AllPaks() => Roots.Select(r => Path.Combine(game.Paks, r)).Where(Directory.Exists)
-        .SelectMany(r => RustBridge.ScanFilesJson(r) ?? Directory.EnumerateFiles(r, "*", SearchOption.AllDirectories))
-        .Where(IsAnyPak);
+        .SelectMany(r => Directory.EnumerateFiles(r, "*", SearchOption.AllDirectories)).Where(IsAnyPak);
 
     static string CheckName(string name) =>
         name.Length > 0 && name == Path.GetFileName(name) && name.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
