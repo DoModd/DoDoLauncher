@@ -65,7 +65,10 @@ public static class Files
 {
     static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
 
-    public static string Sha256(string path)
+    public static string Sha256(string path) =>
+        RustBridge.Sha256File(path) ?? Sha256Managed(path);
+
+    public static string Sha256Managed(string path)
     {
         using var stream = File.OpenRead(path);
         return Convert.ToHexStringLower(SHA256.HashData(stream));

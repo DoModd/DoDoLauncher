@@ -1,0 +1,19 @@
+[package]
+name = "dodo_core"
+version = "1.1.1"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sha2 = "0.10"
+md5 = "0.8"
+walkdir = "2"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"

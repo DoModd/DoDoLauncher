@@ -11,6 +11,7 @@
   <ItemGroup>
     <Resource Include="Fonts\*.ttf" />
     <None Include="Fonts\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" Link="Inter-LICENSE.txt" />
+    <None Include="..\native\dodo_core\target\x86_64-pc-windows-gnu\release\dodo_core.dll" CopyToOutputDirectory="PreserveNewest" Link="dodo_core.dll" />
   </ItemGroup>
   <ItemGroup>
     <AssemblyMetadata Include="ReleaseUrl" Value="$(ReleaseUrl)" />

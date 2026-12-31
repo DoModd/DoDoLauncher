@@ -292,6 +292,9 @@ public static class GameBanana
 
     static async Task<bool> Matches(string path, string md5)
     {
+        var rust = RustBridge.Md5File(path);
+        if (rust is not null)
+            return rust.Equals(md5, StringComparison.OrdinalIgnoreCase);
         await using var check = File.OpenRead(path);
         return Convert.ToHexStringLower(await MD5.HashDataAsync(check)).Equals(md5, StringComparison.OrdinalIgnoreCase);
     }
